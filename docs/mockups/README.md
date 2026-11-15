@@ -46,9 +46,11 @@ Updated 2026-11-07 (owner request): every artboard was saved again from the canv
   and opens the phone's share sheet with it (the link is copied where there is no share sheet). Anyone with the link sees the
   current shopping list, live, without signing in, for 7 days (`SharedList.dc.html`); after that, and for unknown links, the
   page says the link has expired (`SharedListExpired.dc.html`). The panel after Send also has a Share button.
-- Recommendations (COOK-9): the same tag chips as the Catalog, with counts, above the list. Picking tags keeps only recipes
-  that have all of them, still least recently cooked first; when none match, "Show all recipes" clears the filter. The
-  filter is separate from the Catalog's.
+- Recommendations (COOK-9): the same tag chips as the Catalog above the list. Picking a tag keeps only recipes that have it,
+  still least recently cooked first; when none match, "Show all recipes" clears the filter. The filter is separate from the
+  Catalog's.
+- Tag chips (changed 2026-11-14, owner decision, REC-13 and COOK-9): on the Catalog and Recommendations, at most one tag is
+  picked at a time. Picking another tag replaces it, and picking it again clears it.
 
 Added 2026-11-07 (owner request): importing a recipe from a photo (IMP, `docs/specs/import.md`).
 - `ImportNewRecipe.dc.html`: the New recipe form with a "Have it on paper?" panel at the top and "Import from a photo".

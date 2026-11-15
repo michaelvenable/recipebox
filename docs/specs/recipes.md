@@ -69,14 +69,15 @@ tag.
   other recipes that contain the typed text, ignoring case and accents (X-13), so the collection doesn't drift into
   near-duplicates like "dessert" and "desserts". Tags the recipe already has are not offered. Before anything is typed, all tags
   in use on other recipes are offered, the way an empty search shows every recipe.
-- **REC-13. Filter by tags.** On the recipe list, a user can pick one or more tags to filter by.
+- **REC-13. Filter by a tag.** On the recipe list, a user can pick one tag to filter by; only recipes that have it are shown.
   - The user picks from every tag currently in use, shown by name only in alphabetical order (X-13), without the number of
     recipes that have it (owner decision, 2026-11-11).
-  - With several tags picked, only recipes that have all of them are shown.
+  - At most one tag is picked at a time (owner decision, 2026-11-14). Picking another tag replaces the picked one; picking the
+    picked tag again clears it.
   - The tag filter and name search (REC-9) can be used together; a recipe must match both.
-  - Results keep the REC-8 sort order. Clearing all picked tags shows the unfiltered list.
-  - When tags are picked and no search term is typed, the list shows no summary of the results, unless nothing matches: then it
-    says so ("No recipes tagged dinner and quick").
+  - Results keep the REC-8 sort order. Clearing the picked tag shows the unfiltered list.
+  - When a tag is picked and no search term is typed, the list shows no summary of the results, unless nothing matches: then it
+    says so ("No recipes tagged dinner").
   - A tag that is removed from its last recipe no longer appears in the list of tags. There is no separate list of tags to manage.
   - Filtering by tags is public, like the recipes themselves (X-1).
 - **REC-14. Trash.** An editor can open the trash to see deleted recipes, most recently deleted first, each showing its name,
@@ -184,7 +185,8 @@ tag.
 | Recipe deleted 2026-10-01; today is 2026-10-21                               | Trash shows 10 days left                    |
 | Upload a 20 MB JPEG                                                          | Rejected: too large; existing photo kept    |
 | Attach tag `" Quick "` to a recipe tagged "quick"                            | No change; one tag "quick"                  |
-| Recipes: A [dinner, quick], B [dinner], C [quick]; filter dinner + quick     | A                                           |
+| Recipes: A [dinner, quick], B [dinner], C [quick]; pick dinner, then quick   | Only quick picked: A, C                     |
+| Same recipes; pick quick, then quick again                                   | Nothing picked: A, B, C                     |
 | Same recipes; filter "dinner" and search "b"                                 | B                                           |
 | Remove "quick" from A and C                                                  | "quick" no longer offered as a filter       |
 | Attach "quick" to a recipe that has 20 tags including "quick"                | No change, no error                         |

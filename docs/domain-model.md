@@ -282,7 +282,8 @@ function orderForRediscovery(recipes: readonly Recipe[], by?: { tags?: string[] 
 
 With `by.tags`, only recipes that have every picked tag are kept, in the same order (COOK-9). The rule is `findRecipes`'s
 (REC-13), shared through `hasAllTags` in finding.ts: picked tags are read like tag input, and a picked text that isn't a valid
-tag matches no recipe.
+tag matches no recipe. The app picks at most one tag (REC-13, COOK-9); that is the client's rule for its chips, and the
+domain and API still accept several (docs/api.md).
 
 "3 months ago" text is presentation, calculated on the device (X-12), not in the domain.
 
