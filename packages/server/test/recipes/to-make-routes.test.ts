@@ -250,6 +250,19 @@ describe("PLAN-8 shopping list", () => {
     ]);
   });
 
+  it("REC-27: sends ingredients as entered, sorted by the text as shown with symbols", async () => {
+    const { app, repository } = await recipeApp();
+    const cake = await seed(repository, content("Cake", { ingredients: ["2 1/2 cups flour", "2 cups sugar", "350 deg oven"] }), {
+      toMakeAt: "2026-09-01T08:00:00.000Z",
+    });
+    // Typed, "2 1/2 cups flour" would sort before "2 cups sugar"; shown as "2½ cups flour", it sorts after.
+    expect(await shopping(app)).toEqual([
+      { text: "2 cups sugar", recipeId: cake.id.value, recipeName: "Cake" },
+      { text: "2 1/2 cups flour", recipeId: cake.id.value, recipeName: "Cake" },
+      { text: "350 deg oven", recipeId: cake.id.value, recipeName: "Cake" },
+    ]);
+  });
+
   it("leaves out prep entries and steps", async () => {
     const { app, repository } = await recipeApp();
     await seed(repository, content("Curry", { ingredients: ["1 onion"], prep: ["Chop the onion"], steps: ["Fry it."] }), {

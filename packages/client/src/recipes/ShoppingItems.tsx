@@ -1,6 +1,6 @@
 // The lines of a shopping list with their ticks, shared by the editor's shopping list (PLAN-8) and a sent one (PLAN-9).
 import { useCallback, useState } from "react";
-import type { ShoppingItem } from "@recipebox/shared";
+import { type ShoppingItem, withSymbols } from "@recipebox/shared";
 
 /** "18 items from 4 recipes", or "1 item from 1 recipe". */
 export function summary(items: readonly ShoppingItem[]): string {
@@ -79,7 +79,8 @@ export function ShoppingItems({ items, ticks, toggle }: ShoppingItemsProps) {
             <label className={ticked ? "shopping-item ticked" : "shopping-item"}>
               <input type="checkbox" checked={ticked} onChange={() => toggle(key)} />
               <span className="shopping-item-text">
-                <span className="shopping-item-name">{item.text}</span>
+                {/* REC-27: shown with symbols, the text the domain sorted the list by; ticks still key on the text as entered. */}
+                <span className="shopping-item-name">{withSymbols(item.text)}</span>
                 {/* So the checkbox is read as "6 eggs, Shakshuka" rather than run together. */}
                 <span className="visually-hidden">,</span>{" "}
                 <span className="shopping-item-recipe">{item.recipeName}</span>

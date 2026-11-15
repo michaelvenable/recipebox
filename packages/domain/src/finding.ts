@@ -1,6 +1,7 @@
 import { Instant } from "./instant.js";
 import { RecipeName } from "./recipe-name.js";
 import type { Recipe } from "./recipe.js";
+import { withSymbols } from "./symbols.js";
 import { Tag } from "./tag.js";
 import type { TextEntry } from "./text-entry.js";
 import { collateText, compareText, containsText } from "./text.js";
@@ -88,8 +89,10 @@ export interface ShoppingItem {
 
 /**
  * The shopping list (PLAN-8): every ingredient of every recipe on the to-make list, in one list sorted alphabetically (X-13).
- * Ingredients are free text, so they are never combined: the same text in two recipes appears twice, ordered by recipe name.
- * "The same" is as X-13 sorts: texts differing only in case or accents, such as "Eggs" and "eggs", count as equal here.
+ * The order is by the text as shown, with fraction and degree symbols (REC-27), so "2 1/2 cups" sorts as "2½ cups"; the
+ * ingredient itself stays as entered. Ingredients are free text, so they are never combined: the same text in two recipes
+ * appears twice, ordered by recipe name. "The same" is as X-13 sorts, on the shown text: texts differing only in case or
+ * accents, such as "Eggs" and "eggs", count as equal here, and so do "2 1/2 cups" and "2-1/2 cups".
  * Prep entries and steps are not included. Deleted recipes are skipped, as on the list (REC-6, PLAN-6). Recipes with the same
  * name fall back to their id, so the order is the same on every request.
  */
@@ -98,7 +101,7 @@ export function shoppingList(recipes: readonly Recipe[]): ShoppingItem[] {
     .flatMap((recipe) => recipe.content.ingredients.map((ingredient) => ({ ingredient, recipe })))
     .sort(
       (a, b) =>
-        collateText(a.ingredient.value, b.ingredient.value) ||
+        collateText(withSymbols(a.ingredient.value), withSymbols(b.ingredient.value)) ||
         RecipeName.compare(a.recipe.content.name, b.recipe.content.name) ||
         compareText(a.recipe.id.value, b.recipe.id.value),
     );

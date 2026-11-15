@@ -364,6 +364,34 @@ describe("PLAN-8 shopping list", () => {
   });
 });
 
+describe("REC-27 PLAN-8 the shopping list sorts by the text as shown", () => {
+  const planned = (name: string, ingredients: string[]): Recipe => {
+    const r = recipe(name, [], { ingredients });
+    valueOf(r.addToMakeList(at("2026-10-01T12:00:00Z")));
+    return r;
+  };
+  const rows = (items: ReturnType<typeof shoppingList>) =>
+    items.map((i) => [i.ingredient.value, i.recipe.content.name.value] as const);
+
+  it('sorts "2 1/2 cups flour" as "2½ cups flour", after "2 cups sugar", and keeps the text as entered', () => {
+    // Typed, "2 1/2 cups flour" sorts first; shown as "2½ cups flour", it sorts after "2 cups sugar".
+    const r = planned("Cake", ["2 1/2 cups flour", "2 cups sugar"]);
+    expect(rows(shoppingList([r]))).toEqual([
+      ["2 cups sugar", "Cake"],
+      ["2 1/2 cups flour", "Cake"],
+    ]);
+  });
+
+  it('treats "2 1/2 cups flour" and "2-1/2 cups flour" as the same text, ordered by recipe name', () => {
+    const scones = planned("Scones", ["2 1/2 cups flour"]);
+    const bread = planned("Bread", ["2-1/2 cups flour"]);
+    expect(rows(shoppingList([scones, bread]))).toEqual([
+      ["2-1/2 cups flour", "Bread"],
+      ["2 1/2 cups flour", "Scones"],
+    ]);
+  });
+});
+
 describe("REC-6 deleted recipes disappear from everywhere else", () => {
   function collection() {
     const kept = recipe("Beef Stew", ["dinner"]);

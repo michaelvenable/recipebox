@@ -513,3 +513,28 @@ describe("X-1 /list/:token is a public page (PLAN-9)", () => {
     expect(router.state.location.pathname).toBe(`/list/${TOKEN}`);
   });
 });
+
+describe("REC-27 PLAN-9 fractions and degrees on a shopping list link", () => {
+  it("shows each line with symbols, in the server's order", async () => {
+    const items: ShoppingItem[] = [
+      { text: "1/2 tsp salt", recipeId: CHILI_ID, recipeName: "Chili" },
+      { text: "2 cups sugar", recipeId: SHAKSHUKA_ID, recipeName: "Shakshuka" },
+      { text: "2 1/2 cups flour", recipeId: SHAKSHUKA_ID, recipeName: "Shakshuka" },
+      { text: "11/2 cups milk", recipeId: CHILI_ID, recipeName: "Chili" },
+    ];
+    mockApi(VISITOR, (url, init) => {
+      if ((init.method ?? "GET") === "GET" && url.pathname === `/shopping-lists/${TOKEN}`) {
+        return jsonResponse(200, { items, expiresAt: EXPIRES } satisfies SharedShoppingList);
+      }
+      return undefined;
+    });
+    renderAt(`/list/${TOKEN}`);
+    await screen.findByRole("list", { name: "Shopping list" });
+    expect(lines()).toEqual([
+      ["½ tsp salt", "Chili"],
+      ["2 cups sugar", "Shakshuka"],
+      ["2½ cups flour", "Shakshuka"],
+      ["11/2 cups milk", "Chili"],
+    ]);
+  });
+});

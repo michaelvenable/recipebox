@@ -212,6 +212,40 @@ describe("REC-20 prep", () => {
   });
 });
 
+describe("REC-27 fractions and degrees on the recipe view", () => {
+  const TYPED: PublicRecipe = {
+    ...PAD_THAI,
+    name: "Bread 1/2 batch at 350 deg",
+    ingredients: ["1/2 tsp salt", "2 1/2 cups flour", "2-1/2 cups milk", "3/16 tsp cayenne", "11/2 cups milk"],
+    prep: ["Warm to 100 degrees F", "Deglaze the pan"],
+    steps: ["Bake at 350 deg F for 1/2 hour", "Heat to 180 degrees C", "Bake at 400 deg f", "Cool to 1 degree"],
+  };
+  const SHOWN_INGREDIENTS = ["½ tsp salt", "2½ cups flour", "2½ cups milk", "3/16 tsp cayenne", "11/2 cups milk"];
+
+  function shownEntries(region: string): (string | null)[] {
+    return within(screen.getByRole("region", { name: region }))
+      .getAllByRole("listitem")
+      .map((li) => li.querySelector(".step-text")?.textContent ?? null);
+  }
+
+  it.each([
+    ["visitors", VISITOR, TYPED],
+    ["editors", EDITOR, asEditor(TYPED)],
+  ])("shows %s ingredients, prep and steps with symbols, and the name as typed", async (_who, me, recipe) => {
+    await openRecipe({ me, recipes: { [ID]: () => recipe } });
+    expect(screen.getAllByRole("checkbox").map((box) => box.closest("label")?.textContent)).toEqual(SHOWN_INGREDIENTS);
+    expect(shownEntries("Prep")).toEqual(["Warm to 100°F", "Deglaze the pan"]);
+    expect(shownEntries("Steps")).toEqual(["Bake at 350°F for ½ hour", "Heat to 180°C", "Bake at 400°F", "Cool to 1°"]);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^Bread 1\/2 batch at 350 deg$/);
+  });
+
+  it("shows notes as typed", async () => {
+    const note = { id: "11111111-0000-4000-8000-000000000001", text: "use 1/2 the salt at 350 deg", addedAt: at(2026, 10, 2) };
+    await openRecipe({ recipes: { [ID]: () => asEditor(TYPED, { notes: [note] }) } });
+    expect(within(screen.getByRole("list", { name: "Notes" })).getByText("use 1/2 the salt at 350 deg")).toBeInTheDocument();
+  });
+});
+
 describe("X-1, X-8 visitors and editors", () => {
   it.each([
     ["visitors", VISITOR],

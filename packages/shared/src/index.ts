@@ -30,3 +30,4 @@ export {
   TagRequest,
 } from "./recipes.js";
 export { ImportStatus, PhotoRotation, PhotoRotations } from "./imports.js";
+export { withSymbols } from "./symbols.js";

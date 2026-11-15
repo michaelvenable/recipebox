@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import type { EditorRecipe } from "@recipebox/shared";
+import { type EditorRecipe, withSymbols } from "@recipebox/shared";
 import { Link, useNavigate, useParams } from "react-router";
 import { ApiError } from "../api/client.js";
 import { recipeKeys } from "../api/query-keys.js";
@@ -131,7 +131,8 @@ function RecipeContent({ recipe }: { recipe: ViewedRecipe }) {
                     checked={ingredientTicks.has(index)}
                     onChange={() => setIngredientTicks((ticks) => toggled(ticks, index))}
                   />
-                  <span>{ingredient}</span>
+                  {/* REC-27: shown with fraction and degree symbols; saved as typed. */}
+                  <span>{withSymbols(ingredient)}</span>
                 </label>
               </li>
             ))}
@@ -192,7 +193,8 @@ function NumberedSection({ id, title, noun, entries, ticks, setTicks }: Numbered
                   )}
                 </span>
               </button>
-              <span className="step-text">{entry}</span>
+              {/* REC-27: shown with fraction and degree symbols; saved as typed. */}
+              <span className="step-text">{withSymbols(entry)}</span>
             </li>
           );
         })}

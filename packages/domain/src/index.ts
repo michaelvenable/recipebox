@@ -12,6 +12,7 @@ export { RecipeName, MAX_NAME_LENGTH } from "./recipe-name.js";
 export { Servings, MAX_SERVINGS, MIN_SERVINGS } from "./servings.js";
 export { Tag, MAX_TAG_LENGTH } from "./tag.js";
 export { TextEntry, MAX_ENTRY_LENGTH } from "./text-entry.js";
+export { withSymbols } from "./symbols.js";
 export {
   findRecipes,
   shoppingList,

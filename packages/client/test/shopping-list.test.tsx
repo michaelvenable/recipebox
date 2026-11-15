@@ -367,3 +367,36 @@ describe("PLAN-8 shopping list", () => {
     expect(screen.queryByText("Shakshuka")).not.toBeInTheDocument();
   });
 });
+
+describe("REC-27 PLAN-8 fractions and degrees on the shopping list", () => {
+  it("shows each line with symbols, in the order the server sorted them by the shown text", async () => {
+    // As the domain sorts them: "2 cups sugar" before "2 1/2 cups flour", which is shown as "2½ cups flour".
+    const answer: ShoppingItem[] = [
+      { text: "1/2 tsp salt", recipeId: CHILI_ID, recipeName: "Chili" },
+      { text: "2 cups sugar", recipeId: SHAKSHUKA_ID, recipeName: "Shakshuka" },
+      { text: "2-1/2 cups flour", recipeId: CHILI_ID, recipeName: "Chili" },
+      { text: "2 1/2 cups flour", recipeId: SHAKSHUKA_ID, recipeName: "Shakshuka" },
+      { text: "3/16 tsp cayenne", recipeId: CHILI_ID, recipeName: "Chili" },
+    ];
+    await openShoppingList({ shopping: () => jsonResponse(200, answer) });
+    await screen.findByRole("list", { name: "Shopping list" });
+    expect(lines()).toEqual([
+      ["½ tsp salt", "Chili"],
+      ["2 cups sugar", "Shakshuka"],
+      ["2½ cups flour", "Chili"],
+      ["2½ cups flour", "Shakshuka"],
+      ["3/16 tsp cayenne", "Chili"],
+    ]);
+  });
+
+  it("ticks a line shown with symbols, by its checkbox named as shown", async () => {
+    const answer: ShoppingItem[] = [
+      { text: "2-1/2 cups flour", recipeId: CHILI_ID, recipeName: "Chili" },
+      { text: "2 1/2 cups flour", recipeId: SHAKSHUKA_ID, recipeName: "Shakshuka" },
+    ];
+    await openShoppingList({ shopping: () => jsonResponse(200, answer) });
+    await screen.findByRole("list", { name: "Shopping list" });
+    await userEvent.click(screen.getByRole("checkbox", { name: "2½ cups flour, Shakshuka" }));
+    expect(checkboxes().map((box) => box.checked)).toEqual([false, true]);
+  });
+});

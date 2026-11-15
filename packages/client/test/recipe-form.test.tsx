@@ -100,6 +100,8 @@ const openEdit = (fake: FakeApi = {}, recipe: EditorRecipe = PAD_THAI) =>
   openForm({ recipes: { [recipe.id]: () => recipe }, ...fake }, `/recipes/${recipe.id}/edit`);
 
 const TIME_HINT = "Optional. Examples: 1:30, :45.";
+/** REC-27: under the Ingredients, Prep and Steps boxes. */
+const SYMBOLS_HINT = "On the recipe, 1/2 shows as ½ and 350 deg as 350°.";
 
 const field = (name: string) => screen.getByRole("textbox", { name });
 const button = (name: string) => screen.getByRole("button", { name });
@@ -178,7 +180,7 @@ describe("REC-1 create", () => {
     expect(field("Name")).toHaveAccessibleDescription("Name must be at most 200 characters.");
     // REC-21: the error names the line of the entry it is about.
     expect(field("Ingredients")).toHaveAttribute("aria-invalid", "true");
-    expect(field("Ingredients")).toHaveAccessibleDescription("Line 2: An entry must be at most 1000 characters.");
+    expect(field("Ingredients")).toHaveAccessibleDescription(`Line 2: An entry must be at most 1000 characters. ${SYMBOLS_HINT}`);
     expect(field("Steps")).not.toHaveAttribute("aria-invalid");
     expect(field("Total time")).toHaveAttribute("aria-invalid", "true");
     expect(field("Total time")).toHaveAccessibleDescription(`Total time must be from 1 to 1440 minutes. ${TIME_HINT}`);
@@ -196,8 +198,8 @@ describe("REC-1 create", () => {
     const summary = await screen.findByText("Not saved. Fix the 3 fields marked below.");
     expect(summary.closest("[role=alert]")).toHaveFocus();
     expect(field("Name")).toHaveAccessibleDescription("Enter a name (up to 200 characters).");
-    expect(field("Ingredients")).toHaveAccessibleDescription("Add at least one ingredient. Blank lines are ignored.");
-    expect(field("Steps")).toHaveAccessibleDescription("Add at least one step. Blank lines are ignored.");
+    expect(field("Ingredients")).toHaveAccessibleDescription(`Add at least one ingredient. Blank lines are ignored. ${SYMBOLS_HINT}`);
+    expect(field("Steps")).toHaveAccessibleDescription(`Add at least one step. Blank lines are ignored. ${SYMBOLS_HINT}`);
     // Prep is optional (REC-20).
     expect(field("Prep")).not.toHaveAttribute("aria-invalid");
     expect(changes(fetchMock)).toEqual([]);
@@ -387,7 +389,49 @@ describe("REC-21 one entry per line", () => {
     await userEvent.type(field("Steps"), "Toast it.");
     await save();
     await screen.findByText("Not saved. Fix the field marked below.");
-    expect(field("Prep")).toHaveAccessibleDescription("Line 3: An entry must be at most 1000 characters.");
+    expect(field("Prep")).toHaveAccessibleDescription(`Line 3: An entry must be at most 1000 characters. ${SYMBOLS_HINT}`);
+  });
+});
+
+describe("REC-27 fractions and degrees in the form", () => {
+  it("shows the hint under the Ingredients, Prep and Steps boxes, and under no other field", async () => {
+    await openNew();
+    for (const name of ["Ingredients", "Prep", "Steps"]) {
+      expect(field(name)).toHaveAccessibleDescription(SYMBOLS_HINT);
+    }
+    expect(screen.getAllByText(SYMBOLS_HINT)).toHaveLength(3);
+    for (const name of ["Name", "Total time", "Servings", "Tags"]) {
+      expect(field(name)).not.toHaveAccessibleDescription(expect.stringContaining(SYMBOLS_HINT));
+    }
+  });
+
+  it("shows ingredients, prep and steps as typed when editing, without symbols", async () => {
+    const typed = {
+      ...PAD_THAI,
+      ingredients: ["1/2 tsp salt", "2 1/2 cups flour"],
+      prep: ["Warm to 100 degrees F"],
+      steps: ["Bake at 350 deg F for 1/2 hour"],
+    };
+    await openEdit({}, typed);
+    expect(field("Ingredients")).toHaveValue("1/2 tsp salt\n2 1/2 cups flour");
+    expect(field("Prep")).toHaveValue("Warm to 100 degrees F");
+    expect(field("Steps")).toHaveValue("Bake at 350 deg F for 1/2 hour");
+  });
+
+  it("saves what was typed, not the symbols (REC-21)", async () => {
+    const { fetchMock } = await openNew({
+      change: () => jsonResponse(201, { ...PAD_THAI, id: NEW_ID }),
+      recipes: { [NEW_ID]: () => ({ ...PAD_THAI, id: NEW_ID }) },
+    });
+    await userEvent.type(field("Name"), "Bread");
+    await userEvent.type(field("Ingredients"), "1/2 tsp salt{Enter}2-1/2 cups flour");
+    await userEvent.type(field("Steps"), "Bake at 350 deg F for 1/2 hour");
+    await save();
+    await waitFor(() => expect(changes(fetchMock)).toHaveLength(1));
+    expect(changes(fetchMock)[0]?.body).toMatchObject({
+      ingredients: ["1/2 tsp salt", "2-1/2 cups flour"],
+      steps: ["Bake at 350 deg F for 1/2 hour"],
+    });
   });
 });
 
