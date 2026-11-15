@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Symbols: shown on the recipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2E6A4F}a:hover{color:#1F4D38}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; background: #F6F6F3; color: #1D2420; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav aria-label="Main" style="display: flex; align-items: center; gap: 4px; padding: 10px 12px; background: #FFFFFF; border-bottom: 1px solid #DCDFDA">
+    <a href="Main.dc.html" style="flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 22px; color: #1D2420; font-size: 15px; text-decoration: none">Catalog</a>
+    <a href="ToMake.dc.html" style="flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 22px; color: #1D2420; font-size: 15px; text-decoration: none">Plan</a>
+    <a href="Rediscover.dc.html" style="flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 22px; color: #1D2420; font-size: 15px; text-decoration: none">Recommendations</a>
+  </nav>
+  <main style="display: flex; flex-direction: column; gap: 22px; padding: 20px">
+    <h1 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700">Shortbread</h1>
+    <section>
+      <h2 style="margin: 0 0 4px; font-size: 22px; font-weight: 700">Ingredients</h2>
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+        <li style="border-bottom: 1px solid #E4E6E1">
+          <label style="display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 4px 0">
+            <input type="checkbox" style="flex: none; width: 24px; height: 24px; margin: 0; accent-color: #2E6A4F">
+            <span style="font-size: 19px; line-height: 1.35">2½ cups flour</span>
+          </label>
+        </li>
+        <li style="border-bottom: 1px solid #E4E6E1">
+          <label style="display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 4px 0">
+            <input type="checkbox" style="flex: none; width: 24px; height: 24px; margin: 0; accent-color: #2E6A4F">
+            <span style="font-size: 19px; line-height: 1.35">¾ cup sugar</span>
+          </label>
+        </li>
+        <li style="border-bottom: 1px solid #E4E6E1">
+          <label style="display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 4px 0">
+            <input type="checkbox" style="flex: none; width: 24px; height: 24px; margin: 0; accent-color: #2E6A4F">
+            <span style="font-size: 19px; line-height: 1.35">½ tsp salt</span>
+          </label>
+        </li>
+      </ul>
+    </section>
+    <section>
+      <h2 style="margin: 0 0 10px; font-size: 22px; font-weight: 700">Steps</h2>
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+        <li style="display: flex; gap: 8px; align-items: flex-start">
+          <button type="button" aria-pressed="false" aria-label="Mark step 1 done" style="flex: none; width: 44px; height: 44px; margin-top: -4px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+            <span style="width: 34px; height: 34px; border-radius: 17px; background: #2E6A4F; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>
+          </button>
+          <span style="font-size: 19px; line-height: 1.45">Preheat the oven to 350°F.</span>
+        </li>
+        <li style="display: flex; gap: 8px; align-items: flex-start">
+          <button type="button" aria-pressed="false" aria-label="Mark step 2 done" style="flex: none; width: 44px; height: 44px; margin-top: -4px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+            <span style="width: 34px; height: 34px; border-radius: 17px; background: #2E6A4F; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+          </button>
+          <span style="font-size: 19px; line-height: 1.45">Mix the dry ingredients.</span>
+        </li>
+      </ol>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

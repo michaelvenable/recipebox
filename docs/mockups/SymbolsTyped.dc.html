@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Symbols: changed as typed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2E6A4F}a:hover{color:#1F4D38}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; background: #F6F6F3; color: #1D2420; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 12px 12px; background: #FFFFFF; border-bottom: 1px solid #DCDFDA">
+    <a href="RecipeView.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 16px; text-decoration: none">Cancel</a>
+    <h1 style="margin: 0; font-size: 18px; font-weight: 700">Edit recipe</h1>
+    <button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #2E6A4F; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 700">Save</button>
+  </header>
+  <form style="display: flex; flex-direction: column; gap: 24px; padding: 20px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="time" style="font-size: 15px; font-weight: 700">Total time</label>
+      <input id="time" type="text" value="1:15" style="width: 120px; height: 48px; padding: 0 14px; border: 1px solid #C9CEC8; border-radius: 12px; font: inherit; font-size: 17px; background: #FFFFFF">
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="ingredients" style="font-size: 15px; font-weight: 700">Ingredients</label>
+      <textarea id="ingredients" rows="5" aria-describedby="ingredients-hint" style="width: 100%; box-sizing: border-box; min-height: 141px; padding: 10px 12px; border: 2px solid #2E6A4F; border-radius: 12px; font: inherit; font-size: 17px; line-height: 1.4; background: #FFFFFF; color: #1D2420; resize: vertical">2 cups jasmine rice
+2⅓ cups chicken stock
+½ tsp salt
+¾ cup</textarea>
+      <span id="ingredients-hint" style="font-size: 13px; color: #59615C">Type 1/2 for ½ and 350 deg for 350°.</span>
+      <div role="status" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 10px; background: #E7F0EB; font-size: 14px">
+        <span>Changed 3/4 to ¾</span>
+        <button type="button" style="min-height: 36px; padding: 0 12px; border: 0; background: transparent; color: #2E6A4F; font: inherit; font-size: 14px; font-weight: 700">Undo</button>
+      </div>
+    </div>
+  </form>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 291px; box-sizing: border-box; padding: 10px 4px 0; background: #D1D4D9; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; gap: 6px; justify-content: center"><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">q</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">w</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">e</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">r</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">t</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">y</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">u</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">i</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">o</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">p</span></div>
+    <div style="display: flex; gap: 6px; justify-content: center"><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">a</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">s</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">d</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">f</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">g</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">h</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">j</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">k</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">l</span></div>
+    <div style="display: flex; gap: 6px; justify-content: center"><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">z</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">x</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">c</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">v</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">b</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">n</span><span style="width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 #898A8D; display: flex; align-items: center; justify-content: center; font-size: 20px">m</span></div>
+    <div style="margin-top: 8px; text-align: center; font-size: 12px; color: #6B7280">Phone keyboard</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

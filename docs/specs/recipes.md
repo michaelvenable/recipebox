@@ -147,6 +147,21 @@ tag.
   - Recipe view: the stopwatches are next to the time, which keeps its current wording ("1 h 15 min").
   - Recipe list cards: the stopwatches take the place of the time text. The tags stay as they are.
   - Screen readers read the time in words, the same as the text ("1 h 15 min"), not the picture.
+- **REC-27. Fractions and degrees.** Phone keyboards have no fraction keys and hide the degree sign, so ingredients, prep entries
+  and steps are typed plainly and shown with symbols. (Owner decision, 2026-11-14.)
+  - Saved as typed (REC-21): the create and edit form shows `1/2` and `350 deg` as they were typed. Under the Ingredients, Prep
+    and Steps boxes a hint says "On the recipe, 1/2 shows as ½ and 350 deg as 350°."
+  - Shown with symbols on the recipe view, for visitors too (REC-4), and on the shopping list and the shared list (PLAN-8,
+    PLAN-9). The shopping list sorts by the text as shown (X-13).
+  - Fractions: 1/2, 1/3, 2/3, 1/4, 3/4, 1/8, 3/8, 5/8 and 7/8 are shown as ½ ⅓ ⅔ ¼ ¾ ⅛ ⅜ ⅝ ⅞. Other fractions, such as 3/16,
+    stay as typed. A fraction directly after a digit or a slash, or directly before one, isn't changed, so `11/2` and `1/2/3`
+    stay as typed. A whole number before the fraction joins it, whether a space or a hyphen is between them: `2 1/2` and
+    `2-1/2` are shown as 2½.
+  - Degrees: "deg", "degree" or "degrees", in any case, as a whole word after a number, is shown as ° next to the number, with
+    or without a space between: `350 deg`, `350deg` and `350 degrees` are shown as 350°. An F or C, in any case, as a whole word
+    right after it joins it as a capital: `350 deg F` and `350 deg f` are shown as 350°F. "deg" anywhere else, as in
+    "deglaze", stays as typed.
+  - The recipe's name and its notes (REC-25) are shown as typed.
 
 ## Examples
 
@@ -200,6 +215,14 @@ tag.
 | Total time 4 h                                                               | Four full stopwatches                       |
 | Total time 7 h 30 min                                                        | One full; "×8" beside it on cards           |
 | No total time                                                                | No stopwatch                                |
+| Ingredient typed `1/2 tsp salt`                                              | Saved as typed; shown as "½ tsp salt"       |
+| Ingredient `2 1/2 cups flour` or `2-1/2 cups flour`                          | Shown as "2½ cups flour"                    |
+| Ingredient `3/16 tsp cayenne`                                                | Shown as typed                              |
+| Ingredient `11/2 cups milk`                                                  | Shown as typed                              |
+| Step `Bake at 350 deg F for 1/2 hour`                                        | Shown as "Bake at 350°F for ½ hour"         |
+| Step `Heat to 180 degrees C`                                                 | Shown as "Heat to 180°C"                    |
+| Step `Bake at 400 deg f` or `Cool to 1 degree`                               | Shown as "Bake at 400°F", "Cool to 1°"      |
+| Step `Deglaze the pan`                                                       | Shown as typed                              |
 
 ## Out of scope
 

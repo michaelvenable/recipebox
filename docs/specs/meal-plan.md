@@ -22,10 +22,10 @@ only signed-in editors can see or change it (X-1, X-6), except for a shopping li
   make" list.
 - **PLAN-8. Shopping list.** From the list, an editor can open a shopping list: every ingredient of every recipe on the "to
   make" list, in one list sorted alphabetically (X-13), each showing the name of its recipe. Ingredients are free text, so they
-  are shown as entered and never combined: the same ingredient in two recipes appears twice, ordered by recipe name. Prep entries
-  and steps are not included. The editor can tick items off and untick them. Ticks are never saved, on the device or the server;
-  they are cleared when the editor leaves the shopping list. When the "to make" list is empty, there is no shopping list to
-  open. The shopping list is private, like the "to make" list (X-1).
+  are shown as entered (with REC-27's fractions and degrees) and never combined: the same ingredient in two recipes appears
+  twice, ordered by recipe name. Prep entries and steps are not included. The editor can tick items off and untick them. Ticks
+  are never saved, on the device or the server; they are cleared when the editor leaves the shopping list. When the "to make"
+  list is empty, there is no shopping list to open. The shopping list is private, like the "to make" list (X-1).
 
   Example: "Shakshuka" has `["6 eggs", "1 can tomatoes"]` and "Chili" has `["1 can tomatoes", "500 g beef mince"]`. The shopping
   list shows "1 can tomatoes" (Chili), "1 can tomatoes" (Shakshuka), "500 g beef mince" (Chili), "6 eggs" (Shakshuka).

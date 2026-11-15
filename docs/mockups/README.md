@@ -65,3 +65,17 @@ a "New" chip and a separate New page.
   and a sideways-scrolling row of cards, each with the photo, the name and "Added ‹date›", then "All recipes" and the usual
   A–Z list. The row holds recipes added in the last 30 days, newest first, at most 8. It is hidden when empty and while
   searching or filtering by tag.
+
+Added 2026-11-14 (owner request; C chosen, REC-27): typing symbols such as fractions and the degree sign in the Ingredients,
+Prep and Steps boxes (REC-21). Phone keyboards have no fraction keys, and the degree sign is hidden (hold 0 on an iPhone).
+Imported recipes already contain ½ and ° as printed (IMP), so typed and imported recipes look different today.
+- `SymbolsRow.dc.html` (recommended): while one of the three boxes has focus, a row of ½ ⅓ ⅔ ¼ ¾ ⅛ ° sits just above the
+  keyboard. A tap puts the symbol at the cursor and keeps the keyboard open. The text is still kept as typed. With no
+  on-screen keyboard (a tablet with a keyboard, a computer) the row sits under the box that has focus.
+- `SymbolsTyped.dc.html`: no new buttons. Typing `3/4` followed by a space changes it to ¾ in the box, `2 1/3` to 2⅓, and
+  `350 deg` to 350°, with a "Changed 3/4 to ¾" message and Undo. A hint under the box says so. Changes text as it is typed,
+  which REC-21 ("the text is kept as typed") would have to allow.
+- `SymbolsShown.dc.html` and `SymbolsShownView.dc.html` (decided 2026-11-14, REC-27): the boxes keep `1/2` and `350 deg` as
+  typed, and the recipe view and Shopping list show them as ½ and 350°. A hint under each box says so. `2 1/2` shows as 2½,
+  `350 deg F` as 350°F, and `350deg` and `350 degrees` as 350°. Only "deg" as a whole word after a number changes, so
+  "deglaze" stays. The Shopping list sorts by the text as shown.
