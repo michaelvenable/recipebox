@@ -33,7 +33,7 @@ export function RecipeListPage() {
   const tags = useQuery({ queryKey: tagKeys.all, queryFn: ({ signal }) => fetchTags(signal) });
   const now = useNow();
 
-  // REC-22: not while a search term is typed, even before it is applied, or tags are picked. Otherwise worked out from the
+  // REC-22: not while a search term is typed, even before it is applied, or a tag is picked. Otherwise worked out from the
   // unfiltered list, never from a filtered one still shown while it loads; empty, the row isn't shown.
   const searching = filter.term.trim() !== "" || isFiltering(filter.applied);
   const recent =
@@ -136,7 +136,7 @@ interface ResultsProps {
 function Results({ recipes: loaded, isPending, isUpdating, failed, retry, filter, isEditor, showAll }: ResultsProps) {
   const filtering = isFiltering(filter);
   const hasTerm = filter.name.trim() !== "";
-  // REC-13: with only tags picked, the picked chips say what is shown; a summary only when nothing matches.
+  // REC-13: with only a tag picked, the picked chip says what is shown; a summary only when nothing matches.
   const summarized = hasTerm || (filtering && !isUpdating && loaded?.length === 0);
   // While the unfiltered list loads (e.g. right after "Show all recipes"), an empty previous result would claim "No recipes
   // yet." about a collection it wasn't loaded for, so show loading instead. While a search or filter loads, the previous

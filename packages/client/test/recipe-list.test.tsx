@@ -364,24 +364,67 @@ describe("REC-13 filter by tags", () => {
     for (const c of chips) expect(c).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("picks tags, combining them, and keeps them in the address", async () => {
-    const fetchMock = mockListApi({
-      recipes: (url) => ({ "": ALL, "?tags=dinner": [BEEF_STEW, PAD_THAI], "?tags=dinner,quick": [PAD_THAI] })[url.search],
-    });
+  /** The spec's example recipes: A [dinner, quick], B [dinner], C [quick]. */
+  const A: RecipeSummary = { id: "0b6a3c2e-0000-4000-8000-00000000000a", name: "A", tags: ["dinner", "quick"], hasPhoto: false };
+  const B: RecipeSummary = { id: "0b6a3c2e-0000-4000-8000-00000000000b", name: "B", tags: ["dinner"], hasPhoto: false };
+  const C: RecipeSummary = { id: "0b6a3c2e-0000-4000-8000-00000000000c", name: "C", tags: ["quick"], hasPhoto: false };
+  const ABC_TAGS: TagCount[] = [
+    { tag: "dinner", count: 2 },
+    { tag: "quick", count: 2 },
+  ];
+  /** GET /recipes for the example recipes, as the server would answer each single-tag filter. */
+  const abcByQuery = (url: URL) => ({ "": [A, B, C], "?tags=dinner": [A, B], "?tags=quick": [A, C] })[url.search];
+
+  it("spec example: pick dinner, then quick: only quick is picked, showing A and C; the address keeps it", async () => {
+    const fetchMock = mockListApi({ recipes: abcByQuery, tags: () => jsonResponse(200, ABC_TAGS) });
     const { router } = renderAt("/");
-    await screen.findByText("Pad Thai");
+    await screen.findByText("B");
 
     await userEvent.click(await chip("dinner"));
     expect(await chip("dinner")).toHaveAttribute("aria-pressed", "true");
     await waitFor(() => expect(recipeLinks()).toHaveLength(2));
+    expect(router.state.location.search).toBe("?tags=dinner");
 
     await userEvent.click(await chip("quick"));
-    await waitFor(() => expect(recipeLinks()).toHaveLength(1));
-    expect(router.state.location.search).toBe("?tags=dinner,quick");
-    expect(listQueries(fetchMock)).toEqual(["", "?tags=dinner", "?tags=dinner,quick"]);
+    expect(await chip("quick")).toHaveAttribute("aria-pressed", "true");
+    expect(await chip("dinner")).toHaveAttribute("aria-pressed", "false");
+    await waitFor(() => expect(screen.queryByText("B")).not.toBeInTheDocument());
+    expect(recipeLinks()).toHaveLength(2);
+    expect(screen.getByText("A")).toBeInTheDocument();
+    expect(screen.getByText("C")).toBeInTheDocument();
+    expect(router.state.location.search).toBe("?tags=quick");
+    expect(listQueries(fetchMock)).toEqual(["", "?tags=dinner", "?tags=quick"]);
   });
 
-  it("shows no summary and no Show all recipes when only tags are picked and some recipes match", async () => {
+  it("spec example: pick quick, then quick again: nothing is picked, showing A, B and C", async () => {
+    const fetchMock = mockListApi({ recipes: abcByQuery, tags: () => jsonResponse(200, ABC_TAGS) });
+    const { router } = renderAt("/");
+    await screen.findByText("B");
+
+    await userEvent.click(await chip("quick"));
+    expect(await chip("quick")).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(screen.queryByText("B")).not.toBeInTheDocument());
+
+    await userEvent.click(await chip("quick"));
+    expect(await screen.findByText("B")).toBeInTheDocument();
+    expect(recipeLinks()).toHaveLength(3);
+    expect(await chip("quick")).toHaveAttribute("aria-pressed", "false");
+    expect(await chip("dinner")).toHaveAttribute("aria-pressed", "false");
+    expect(router.state.location.search).toBe("");
+    expect(listQueries(fetchMock)).toEqual(["", "?tags=quick", ""]);
+    expect(screen.queryByRole("button", { name: "Show all recipes" })).not.toBeInTheDocument();
+  });
+
+  it("picks only the first tag of an address naming several, such as one saved before at most one could be picked", async () => {
+    const fetchMock = mockListApi({ recipes: () => [BEEF_STEW, PAD_THAI] });
+    renderAt("/?tags=dinner,quick");
+    await screen.findByText("Pad Thai");
+    expect(await chip("dinner")).toHaveAttribute("aria-pressed", "true");
+    expect(await chip("quick")).toHaveAttribute("aria-pressed", "false");
+    expect(listQueries(fetchMock)).toEqual(["?tags=dinner"]);
+  });
+
+  it("shows no summary and no Show all recipes when only a tag is picked and some recipes match", async () => {
     mockListApi({ recipes: (url) => (url.search === "" ? ALL : [BEEF_STEW, PAD_THAI]) });
     renderAt("/?tags=dinner");
     await waitFor(() => expect(recipeLinks()).toHaveLength(2));
@@ -390,20 +433,7 @@ describe("REC-13 filter by tags", () => {
     expect(screen.queryByRole("button", { name: "Show all recipes" })).not.toBeInTheDocument();
   });
 
-  it("shows the unfiltered list once every picked tag is unpicked", async () => {
-    const fetchMock = mockListApi({ recipes: (url) => (url.search === "" ? ALL : [PAD_THAI]) });
-    const { router } = renderAt("/?tags=dinner,quick");
-    await screen.findByText("Pad Thai");
-
-    await userEvent.click(await chip("dinner"));
-    await userEvent.click(await chip("quick"));
-    expect(await screen.findByText("Beef Stew")).toBeInTheDocument();
-    expect(router.state.location.search).toBe("");
-    expect(listQueries(fetchMock)).toEqual(["?tags=dinner,quick", "?tags=quick", ""]);
-    expect(screen.queryByRole("button", { name: "Show all recipes" })).not.toBeInTheDocument();
-  });
-
-  it("restores picked tags and the search from the address, and sends both", async () => {
+  it("restores the picked tag and the search from the address, and sends both", async () => {
     const fetchMock = mockListApi({ recipes: () => [BEEF_STEW] });
     renderAt("/?name=b&tags=dinner");
     await screen.findByText("Beef Stew");
@@ -424,10 +454,10 @@ describe("REC-13 filter by tags", () => {
     await waitFor(() => expect(listQueries(fetchMock)).toEqual(["", "?name=b&tags=dinner"]));
   });
 
-  it("says when no recipe has every picked tag, and offers to show all", async () => {
+  it('says "No recipes tagged noodles" when no recipe has the picked tag, and offers to show all', async () => {
     mockListApi({ recipes: (url) => (url.search === "" ? ALL : []) });
-    renderAt("/?tags=noodles,slow");
-    expect(await screen.findByText(/No recipes tagged noodles and slow/)).toBeInTheDocument();
+    renderAt("/?tags=noodles");
+    expect(await screen.findByText("No recipes tagged noodles")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Show all recipes" }));
     expect(await screen.findByText("Beef Stew")).toBeInTheDocument();
     expect(await chip("noodles")).toHaveAttribute("aria-pressed", "false");
@@ -697,7 +727,7 @@ describe("REC-22 recently added", () => {
     expect(row()).not.toBeInTheDocument();
   });
 
-  it("isn't shown while tags are picked (REC-13), and comes back when they are unpicked", async () => {
+  it("isn't shown while a tag is picked (REC-13), and comes back when it is unpicked", async () => {
     setClock(local(10, 8, 12));
     mockListApi({ recipes: () => [added("Beef Stew", local(10, 7, 9), { tags: ["dinner", "slow"] })] });
     renderAt("/");

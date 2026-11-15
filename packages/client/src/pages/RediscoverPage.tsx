@@ -15,7 +15,7 @@ import { useNow } from "../recipes/use-now.js";
  * then least recently cooked first), each linking to the recipe with its last cooking and how long ago that was. The labels are
  * worked out on the device and kept current while the page is open (X-12). Editor-only (X-1), behind EditorOnly in routes.tsx.
  *
- * COOK-9: the same tag chips as the recipe list, with their own picked tags in this page's address (`?tags=`); the server
+ * COOK-9: the same tag chips as the recipe list, with its own picked tag in this page's address (`?tags=`); the server
  * filters, keeping its order.
  */
 export function RediscoverPage() {
@@ -56,7 +56,7 @@ export function RediscoverPage() {
 
 interface RediscoverContentsProps {
   entries: RediscoverEntry[] | undefined;
-  /** Showing the previous filter's results while the picked tags' load. */
+  /** Showing the previous filter's results while those for a newly picked tag load. */
   isUpdating: boolean;
   failed: boolean;
   retry: () => void;
@@ -67,7 +67,7 @@ interface RediscoverContentsProps {
 
 function RediscoverContents({ entries: loaded, isUpdating, failed, retry, picked, showAll, now }: RediscoverContentsProps) {
   const filtering = picked.length > 0;
-  // As on the recipe list: while every recipe loads again (all tags unpicked), an empty previous result would claim "No recipes
+  // As on the recipe list: while every recipe loads again (the tag unpicked), an empty previous result would claim "No recipes
   // yet." about a collection it wasn't loaded for, so show loading instead.
   const entries = isUpdating && !filtering && loaded?.length === 0 ? undefined : loaded;
   if (entries === undefined) {
@@ -93,7 +93,7 @@ function RediscoverContents({ entries: loaded, isUpdating, failed, retry, picked
       </div>
     );
   }
-  // COOK-9: say so when nothing has all the picked tags; while another filter loads, say nothing rather than describe the old one.
+  // COOK-9: say so when nothing has the picked tag; while another filter loads, say nothing rather than describe the old one.
   const noneMatch = filtering && !isUpdating && entries.length === 0;
   const today = localDayKey(now);
   return (

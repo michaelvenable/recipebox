@@ -483,6 +483,7 @@ describe("REC-13 filter by tags", () => {
     ["Dinner, quick", "", ["A"]],
     ["dinner", "b", ["B"]],
     ["dinner", "", ["A", "B"]],
+    ["quick", "", ["A", "C"]],
     ["", "", ["A", "B", "C"]],
     ["breakfast", "", []],
   ])("filter %j with search %j finds %j", async (tags, name, expected) => {

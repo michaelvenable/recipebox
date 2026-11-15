@@ -85,15 +85,22 @@ describe("REC-9 search by name", () => {
   });
 });
 
-describe("REC-13 filter by tags", () => {
-  it("dinner + quick with A [dinner, quick], B [dinner], C [quick] gives A", () => {
+describe("REC-13 filter by a tag", () => {
+  it("spec example: pick dinner, then quick: with only quick picked, A [dinner, quick], B [dinner], C [quick] gives A, C", () => {
     const { a, b, c } = abc();
-    expect(names(findRecipes([c, b, a], { tags: ["dinner", "quick"] }))).toEqual(["A"]);
+    expect(names(findRecipes([c, b, a], { tags: ["dinner"] }))).toEqual(["A", "B"]);
+    expect(names(findRecipes([c, b, a], { tags: ["quick"] }))).toEqual(["A", "C"]);
   });
 
-  it("one picked tag gives every recipe with it, in REC-8 order", () => {
+  it("spec example: pick quick, then quick again: with nothing picked, every recipe A, B, C", () => {
     const { a, b, c } = abc();
-    expect(names(findRecipes([c, b, a], { tags: ["quick"] }))).toEqual(["A", "C"]);
+    expect(names(findRecipes([c, b, a], { tags: [] }))).toEqual(["A", "B", "C"]);
+    expect(names(findRecipes([c, b, a], {}))).toEqual(["A", "B", "C"]);
+  });
+
+  it("with several tags, as GET /recipes still accepts them (docs/api.md), keeps recipes with all of them", () => {
+    const { a, b, c } = abc();
+    expect(names(findRecipes([c, b, a], { tags: ["dinner", "quick"] }))).toEqual(["A"]);
   });
 
   it('filter "dinner" and search "b" gives B: a recipe must match both', () => {

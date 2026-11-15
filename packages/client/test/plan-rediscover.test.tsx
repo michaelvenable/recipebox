@@ -66,7 +66,7 @@ function mockServer({ me = EDITOR, recipes: initial = ALL, plan, recommendations
     const method = init.method ?? "GET";
     const path = url.pathname;
     if (method === "GET") {
-      // GET /recipes and /recommendations filter by `tags` (REC-13, COOK-9): recipes with every picked tag.
+      // GET /recipes and /recommendations filter by `tags` (REC-13, COOK-9): recipes with every tag listed (docs/api.md).
       const picked = (url.searchParams.get("tags") ?? "").split(",").filter((t) => t !== "");
       const tagged = recipes.filter((r) => picked.every((t) => r.tags.includes(t)));
       if (path === "/plan") {
@@ -808,17 +808,39 @@ describe("COOK-9 filter recommendations by tags", () => {
     expect(router.state.location.search).toBe("?tags=breakfast");
   });
 
-  it("with several tags picked, asks for recipes with all of them", async () => {
-    const { fetchMock } = await openFiltered();
+  it("spec example: pick breakfast, then quick: only quick is picked, showing the quick recipes in the COOK-6 order", async () => {
+    const { fetchMock, router } = await openFiltered();
     await screen.findByRole("list", { name: "Recommendations" });
 
     await userEvent.click(chip("breakfast"));
     await waitFor(() => expect(names()).toHaveLength(3));
-    await userEvent.click(chip("vegetarian"));
+    await userEvent.click(chip("quick"));
 
-    await waitFor(() => expect(names()).toEqual(["Shakshuka", "Banana Muffins"]));
-    expect(pressed()).toEqual(["breakfast", "vegetarian"]);
-    expect(requestedTags(fetchMock).at(-1)).toBe("breakfast,vegetarian");
+    await waitFor(() => expect(names()).toEqual(["Fish Tacos", "Beef Stew"]));
+    expect(pressed()).toEqual(["quick"]);
+    expect(router.state.location.search).toBe("?tags=quick");
+    expect(requestedTags(fetchMock)).toEqual(["", "breakfast", "quick"]);
+  });
+
+  it("picking the picked tag again clears it, showing every recipe", async () => {
+    const { fetchMock, router } = await openFiltered();
+    await screen.findByRole("list", { name: "Recommendations" });
+
+    await userEvent.click(chip("quick"));
+    await waitFor(() => expect(names()).toEqual(["Fish Tacos", "Beef Stew"]));
+    await userEvent.click(chip("quick"));
+
+    await waitFor(() => expect(names()).toHaveLength(5));
+    expect(pressed()).toEqual([]);
+    expect(router.state.location.search).toBe("");
+    expect(requestedTags(fetchMock)).toEqual(["", "quick", ""]);
+  });
+
+  it("picks only the first tag of an address naming several", async () => {
+    const { fetchMock } = await openFiltered({}, "/recommendations?tags=breakfast,vegetarian");
+    await waitFor(() => expect(names()).toEqual(["Blueberry Pancakes", "Shakshuka", "Banana Muffins"]));
+    expect(pressed()).toEqual(["breakfast"]);
+    expect(requestedTags(fetchMock)).toEqual(["breakfast"]);
   });
 
   it("keeps the server's order rather than sorting again", async () => {
@@ -838,19 +860,20 @@ describe("COOK-9 filter recommendations by tags", () => {
     await waitFor(() => expect(names()).toEqual(["Shakshuka", "Blueberry Pancakes", "Banana Muffins"]));
   });
 
-  it('says "No recipes tagged breakfast and quick" when no recipe has both; "Show all recipes" clears the filter', async () => {
-    const { router } = await openFiltered();
+  it('says "No recipes tagged breakfast" when no recipe has the picked tag; "Show all recipes" clears the filter', async () => {
+    // Possible when the tag left its last recipe after the chips were loaded.
+    const { router } = await openFiltered({
+      recommendations: (url) => (url.searchParams.get("tags") === "breakfast" ? jsonResponse(200, []) : undefined),
+    });
     await screen.findByRole("list", { name: "Recommendations" });
 
     await userEvent.click(chip("breakfast"));
-    await waitFor(() => expect(names()).toHaveLength(3));
-    await userEvent.click(chip("quick"));
 
-    expect(await screen.findByText(/^No recipes tagged breakfast and quick/)).toHaveAttribute("role", "status");
+    expect(await screen.findByText("No recipes tagged breakfast")).toHaveAttribute("role", "status");
     expect(screen.queryByRole("list", { name: "Recommendations" })).not.toBeInTheDocument();
     expect(screen.queryByText(/No recipes yet/)).not.toBeInTheDocument();
-    // The chips stay, so a tag can be unpicked.
-    expect(pressed()).toEqual(["breakfast", "quick"]);
+    // The chips stay, so the tag can be unpicked.
+    expect(pressed()).toEqual(["breakfast"]);
 
     await userEvent.click(screen.getByRole("button", { name: "Show all recipes" }));
     await screen.findByRole("list", { name: "Recommendations" });
@@ -859,7 +882,7 @@ describe("COOK-9 filter recommendations by tags", () => {
     expect(router.state.location.search).toBe("");
   });
 
-  it("unpicking every tag shows every recipe again", async () => {
+  it("unpicking the picked tag shows every recipe again", async () => {
     const { router, fetchMock } = await openFiltered({}, "/recommendations?tags=breakfast");
     await waitFor(() => expect(names()).toEqual(["Blueberry Pancakes", "Shakshuka", "Banana Muffins"]));
     expect(pressed()).toEqual(["breakfast"]);

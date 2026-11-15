@@ -14,18 +14,16 @@ export function isFiltering(filter: RecipeFilter): boolean {
   return filter.name.trim() !== "" || filter.tags.length > 0;
 }
 
-const AND = new Intl.ListFormat("en", { type: "conjunction" });
-
 /**
  * What a searched or filtered list shows, e.g. "18 recipes tagged dinner", "3 recipes match “chick”", "No recipes match “b”
- * with the tag dinner". With no results and a term, it starts "No recipes match" with the term (REC-9).
+ * with the tag dinner". With no results and a term, it starts "No recipes match" with the term (REC-9). At most one tag is
+ * picked (REC-13, COOK-9), so it is always "the tag".
  */
 export function describeResults(count: number, filter: RecipeFilter): string {
   const term = filter.name.trim();
-  const tags = AND.format(filter.tags);
+  const tag = filter.tags[0];
   const recipes = count === 0 ? "No recipes" : count === 1 ? "1 recipe" : `${count} recipes`;
-  if (term === "") return `${recipes} tagged ${tags}`;
+  if (term === "") return `${recipes} tagged ${tag ?? ""}`;
   const match = `${recipes} ${count === 1 ? "matches" : "match"} “${term}”`;
-  if (filter.tags.length === 0) return match;
-  return `${match} with the ${filter.tags.length === 1 ? "tag" : "tags"} ${tags}`;
+  return tag === undefined ? match : `${match} with the tag ${tag}`;
 }

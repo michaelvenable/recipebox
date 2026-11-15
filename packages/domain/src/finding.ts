@@ -23,6 +23,9 @@ export function findRecipes(recipes: readonly Recipe[], by: { name?: string; tag
  * Whether a recipe has every picked tag: the tag filter of the recipe list (REC-13) and of "haven't made in a while" (COOK-9).
  * Picked tags are read like tag input (trimmed, lowercased, NFC). A picked text that isn't a valid tag can't be on any recipe,
  * so then no recipe matches. No picked tags matches every recipe.
+ *
+ * The app lets a user pick at most one tag (REC-13, COOK-9); that is how the chips behave, so the client keeps it. A list is
+ * still taken because the API's `tags` is comma-separated (docs/api.md), and with one tag "every picked tag" is that tag.
  */
 export function hasAllTags(picked: readonly string[]): (recipe: Recipe) => boolean {
   const parsed = picked.map((t) => Tag.create(t));

@@ -15,7 +15,10 @@ import {
 } from "@recipebox/shared";
 import { type Schema, apiBaseUrl, apiChange, apiChangeNoContent, apiGet, apiUpload } from "./client.js";
 
-/** The name search (REC-9) and picked tags (REC-13). The server does the matching (X-13); the client only passes them on. */
+/**
+ * The name search (REC-9) and the picked tags: at most one (REC-13, COOK-9). The server does the matching (X-13); the client
+ * only passes them on.
+ */
 export interface RecipeFilter {
   name: string;
   tags: readonly string[];
@@ -146,7 +149,7 @@ export function fetchShoppingList(signal?: AbortSignal): Promise<ShoppingItem[]>
 }
 
 /**
- * GET /recommendations: never cooked first by name, then least recently cooked first (COOK-6), only recipes with every picked
+ * GET /recommendations: never cooked first by name, then least recently cooked first (COOK-6), only recipes with the picked
  * tag (COOK-9), as the server filters them. Editors only (X-1).
  */
 export function fetchRecommendations(tags: readonly string[], signal?: AbortSignal): Promise<RediscoverEntry[]> {

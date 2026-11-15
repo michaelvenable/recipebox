@@ -76,7 +76,16 @@ describe("COOK-9 filter recommendations by tags", () => {
     ]);
   });
 
-  it("with several tags picked, keeps only recipes that have all of them, whatever the order picked", () => {
+  it("spec example: B tagged quick; pick breakfast, then quick: with only quick picked, the view shows B", () => {
+    // The example's recipes: only B is tagged "quick".
+    const a = tagged("A", ["breakfast"]);
+    const b = tagged("B", ["quick"], "2026-01-10T18:00:00Z");
+    const c = tagged("C", ["breakfast"], "2026-08-02T18:00:00Z");
+    expect(names(orderForRediscovery([c, b, a], { tags: ["breakfast"] }))).toEqual(["A", "C"]);
+    expect(names(orderForRediscovery([c, b, a], { tags: ["quick"] }))).toEqual(["B"]);
+  });
+
+  it("with several tags, as GET /recommendations still accepts them (docs/api.md), keeps recipes with all of them", () => {
     const { a, b, c } = abc();
     expect(names(orderForRediscovery([a, b, c], { tags: ["breakfast", "quick"] }))).toEqual(["C"]);
     expect(names(orderForRediscovery([a, b, c], { tags: ["quick", "breakfast"] }))).toEqual(["C"]);

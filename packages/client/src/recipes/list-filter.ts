@@ -8,20 +8,28 @@ import { type RecipeFilter, filterQuery } from "../api/recipes.js";
 /** How long typing must pause before the search is applied, so each keystroke doesn't send a request. */
 export const SEARCH_DEBOUNCE_MS = 300;
 
-/** Reads `?name=…&tags=a,b`. Missing parts mean no search and no tags; a tag picked twice counts once. */
+/**
+ * Reads `?name=…&tags=…`. Missing parts mean no search and no tag. At most one tag is picked (REC-13, COOK-9), so an address
+ * naming several, such as one saved before that rule, picks only the first.
+ */
 export function filterFromSearch(search: string): RecipeFilter {
   const params = new URLSearchParams(search);
   return { name: params.get("name") ?? "", tags: tagsFromParams(params) };
 }
 
 function tagsFromParams(params: URLSearchParams): string[] {
-  const tags = (params.get("tags") ?? "").split(",").filter((tag) => tag !== "");
-  return [...new Set(tags)];
+  return (params.get("tags") ?? "")
+    .split(",")
+    .filter((tag) => tag !== "")
+    .slice(0, 1);
 }
 
-/** `tags` with `tag` picked if it wasn't, or unpicked if it was. */
+/**
+ * The picked tags after tapping `tag` (REC-13, COOK-9): at most one is picked, so tapping another tag replaces the picked one,
+ * and tapping the picked tag again clears it.
+ */
 function toggled(tags: readonly string[], tag: string): string[] {
-  return tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag];
+  return tags.includes(tag) ? [] : [tag];
 }
 
 /**
@@ -64,7 +72,7 @@ export function useListFilter() {
     if (term !== written.current) apply({ ...applied, name: term });
   }, [term, applied, apply]);
 
-  /** Picks or unpicks a tag, applying any search text still waiting for the pause along with it. */
+  /** Picks a tag in place of the picked one, or unpicks it (REC-13), applying any search text still waiting for the pause. */
   const toggleTag = useCallback(
     (tag: string) => {
       apply({ name: term, tags: toggled(applied.tags, tag) });
@@ -72,7 +80,7 @@ export function useListFilter() {
     [term, applied, apply],
   );
 
-  /** Clears the search and every picked tag: the unfiltered list (REC-9, REC-13). */
+  /** Clears the search and the picked tag: the unfiltered list (REC-9, REC-13). */
   const clear = useCallback(() => {
     setTerm("");
     apply({ name: "", tags: [] });
@@ -82,7 +90,7 @@ export function useListFilter() {
 }
 
 /**
- * Picked tags only, from `?tags=a,b` in the page's address, for a view with no search: "haven't made in a while" (COOK-9).
+ * The picked tag only, from `?tags=…` in the page's address, for a view with no search: "haven't made in a while" (COOK-9).
  * Like useListFilter, changes replace the history entry.
  */
 export function useTagFilter() {
@@ -95,10 +103,10 @@ export function useTagFilter() {
     [navigate],
   );
 
-  /** Picks or unpicks a tag. */
+  /** Picks a tag in place of the picked one, or unpicks it (COOK-9). */
   const toggleTag = useCallback((tag: string) => void apply(toggled(tags, tag)), [tags, apply]);
 
-  /** Unpicks every tag: every recipe again (COOK-9). */
+  /** Unpicks the picked tag: every recipe again (COOK-9). */
   const clear = useCallback(() => void apply([]), [apply]);
 
   return { tags, toggleTag, clear };

@@ -10,7 +10,7 @@ interface TagChipsProps {
 
 /**
  * A tag filter: every tag in use, by name only, in the server's alphabetical order (REC-13). Used by the recipe list (REC-13)
- * and by "haven't made in a while" (COOK-9), each with its own picked tags.
+ * and by "haven't made in a while" (COOK-9), each with its own picked tag: at most one, so each chip is a toggle.
  */
 export function TagChips({ tags, failed, retry, picked, toggle }: TagChipsProps) {
   if (failed && tags === undefined) {

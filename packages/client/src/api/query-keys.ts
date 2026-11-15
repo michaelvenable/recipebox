@@ -52,7 +52,7 @@ export const shoppingListKeys = {
  */
 export const rediscoverKeys = {
   all: ["recommendations"] as const,
-  /** The view with only recipes that have every tag in `tags` (COOK-9); `all` when none is picked. */
+  /** The view with only recipes that have the picked tag in `tags` (COOK-9); `all` when none is picked. */
   list: (tags: readonly string[]) => (tags.length === 0 ? rediscoverKeys.all : ([...rediscoverKeys.all, { tags: [...tags] }] as const)),
   /** Whether a query key is one of the views filtered by tags, not the unfiltered one. */
   isFiltered: (queryKey: readonly unknown[]) => queryKey[0] === rediscoverKeys.all[0] && queryKey.length > 1,
