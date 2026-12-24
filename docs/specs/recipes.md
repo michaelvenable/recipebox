@@ -163,6 +163,26 @@ tag.
     right after it joins it as a capital: `350 deg F` and `350 deg f` are shown as 350°F. "deg" anywhere else, as in
     "deglaze", stays as typed.
   - The recipe's name and its notes (REC-25) are shown as typed.
+- **REC-28. Ingredient groups.** A recipe's ingredients can be split into named groups, such as Dough, Filling and Icing.
+  (Owner decision, 2026-12-24: typed as heading lines, shown as a card per group.)
+  - Typing (REC-21): in the Ingredients box, a line ending in a colon with text before it, such as `Filling:`, is a group
+    heading. It starts a group named by the text before the colon, trimmed, and is saved as typed, as one of the ingredient
+    entries. The ingredients after it, up to the next heading, are that group's. Ingredients before the first heading are in a
+    group with no name. A line that is only a colon is an ingredient.
+  - A heading counts as an entry for REC-1's 1,000-character rule but not as an ingredient: a recipe still needs at least 1
+    ingredient. A heading with no ingredient after it, before the next heading or the end, is rejected with a message naming
+    the group, and nothing is saved.
+  - Under the Ingredients box a hint says "A line ending in a colon, like Filling:, starts a group." While the box has at least
+    one heading, the groups it reads are listed under it as the editor types, each with its number of ingredients
+    ("Dough · 8"), the unnamed group first as "No heading · 2" when it has ingredients.
+  - Recipe view (REC-4), for visitors too: a recipe with at least one heading shows each group as its own card, in order, with
+    the group's name above its ingredients, shown as typed without the colon. The unnamed group's card has no name. Headings
+    have no checkbox; ingredients keep theirs (tick off while cooking). A recipe without headings shows its ingredients as
+    before, in one list.
+  - Shopping list and shared list (PLAN-8, PLAN-9): headings are not items. An ingredient in a named group shows its recipe's
+    name followed by the group's, as "Cappuccino Cinnamon Rolls · Icing"; one in the unnamed group shows the recipe's name
+    alone.
+  - Prep entries and steps have no groups.
 
 ## Examples
 
@@ -225,6 +245,14 @@ tag.
 | Step `Heat to 180 degrees C`                                                 | Shown as "Heat to 180°C"                    |
 | Step `Bake at 400 deg f` or `Cool to 1 degree`                               | Shown as "Bake at 400°F", "Cool to 1°"      |
 | Step `Deglaze the pan`                                                       | Shown as typed                              |
+| Ingredients `["Dough:", "3 cups flour", "Icing:", "1 cup sugar"]`            | Cards "Dough" and "Icing", one item each    |
+| Ingredients `["2 eggs", "Sauce:", "1 can tomatoes"]`                         | An unnamed card with "2 eggs", then "Sauce" |
+| Ingredients `["Dough:", "3 cups flour", "Icing:"]`                           | Rejected: "Icing" has no ingredients        |
+| Ingredients `["Dough:"]`                                                     | Rejected: at least 1 ingredient required    |
+| Ingredient `"  Filling :  "`                                                 | A heading; the group is named "Filling"     |
+| Ingredient `":"`                                                             | An ingredient, not a heading                |
+| Ingredient `"Serve with: rice"`                                              | An ingredient: the colon isn't at the end   |
+| Ingredients `["2 eggs", "1 can tomatoes"]`                                   | One list, no cards, as before               |
 
 ## Out of scope
 

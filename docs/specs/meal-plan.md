@@ -29,6 +29,10 @@ only signed-in editors can see or change it (X-1, X-6), except for a shopping li
 
   Example: "Shakshuka" has `["6 eggs", "1 can tomatoes"]` and "Chili" has `["1 can tomatoes", "500 g beef mince"]`. The shopping
   list shows "1 can tomatoes" (Chili), "1 can tomatoes" (Shakshuka), "500 g beef mince" (Chili), "6 eggs" (Shakshuka).
+
+  Group headings (REC-28) are not items. An ingredient in a named group shows its recipe's name and the group's: "2 Tbsp.
+  butter, softened" appears twice for "Cappuccino Cinnamon Rolls", once with "· Dough" and once with "· Icing", in the order
+  they appear in the recipe.
 - **PLAN-9. Send the shopping list.** From the shopping list, an editor can tap "Send". The app makes a link with a random code
   that can't be guessed and offers it through the device's share function, such as to send it in a text message. Where the
   device has no share function, the link is copied. Either way the app shows the link and the date it stops working.
