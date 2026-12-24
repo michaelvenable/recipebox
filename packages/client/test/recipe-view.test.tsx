@@ -954,3 +954,61 @@ describe("REC-25 notes on the recipe view", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("This recipe is in the trash.");
   });
 });
+
+describe("REC-28 ingredient groups on the recipe view", () => {
+  const recipeWith = (ingredients: string[]): PublicRecipe => ({ ...PAD_THAI, ingredients });
+
+  /** Each card as [its name or undefined, its ingredients as shown]. */
+  function cards(): [string | undefined, string[]][] {
+    return [...document.body.querySelectorAll<HTMLElement>(".ingredient-group")].map((card) => [
+      card.querySelector("h3")?.textContent ?? undefined,
+      [...card.querySelectorAll("label")].map((label) => label.textContent ?? ""),
+    ]);
+  }
+
+  it.each([
+    ["visitors", VISITOR, (r: PublicRecipe) => r],
+    ["editors", EDITOR, (r: PublicRecipe) => asEditor(r)],
+  ])('spec example: shows %s cards "Dough" and "Icing", one item each, names without the colon', async (_who, me, as) => {
+    await openRecipe({ me, recipes: { [ID]: () => as(recipeWith(["Dough:", "3 cups flour", "Icing:", "1 cup sugar"])) } });
+    expect(cards()).toEqual([
+      ["Dough", ["3 cups flour"]],
+      ["Icing", ["1 cup sugar"]],
+    ]);
+    expect(screen.getByRole("heading", { level: 3, name: "Dough" })).toBeInTheDocument();
+  });
+
+  it('spec example: shows an unnamed card with "2 eggs", then "Sauce"', async () => {
+    await openRecipe({ me: VISITOR, recipes: { [ID]: () => recipeWith(["2 eggs", "Sauce:", "1 can tomatoes"]) } });
+    expect(cards()).toEqual([
+      [undefined, ["2 eggs"]],
+      ["Sauce", ["1 can tomatoes"]],
+    ]);
+  });
+
+  it("gives headings no checkbox; ingredients keep theirs, with symbols (REC-27)", async () => {
+    await openRecipe({ me: VISITOR, recipes: { [ID]: () => recipeWith(["  Filling :", "1/2 cup jam", ":"]) } });
+    expect(screen.getAllByRole("checkbox").map((box) => box.closest("label")?.textContent)).toEqual(["½ cup jam", ":"]);
+    expect(screen.getByRole("heading", { level: 3, name: "Filling" })).toBeInTheDocument();
+  });
+
+  it("ticks and unticks ingredients in cards, each on its own line, the same text in two groups apart (REC-19)", async () => {
+    await openRecipe({ me: VISITOR, recipes: { [ID]: () => recipeWith(["Dough:", "2 Tbsp. butter", "Icing:", "2 Tbsp. butter"]) } });
+    const [dough, icing] = screen.getAllByRole("checkbox", { name: "2 Tbsp. butter" });
+    await userEvent.click(icing!);
+    expect(icing).toBeChecked();
+    expect(dough).not.toBeChecked();
+    await userEvent.click(icing!);
+    expect(icing).not.toBeChecked();
+  });
+
+  it.each([[["2 eggs", "1 can tomatoes"]], [["Serve with: rice", ":"]]])(
+    "spec example: shows %j in one list, no cards, as before",
+    async (ingredients) => {
+      await openRecipe({ me: VISITOR, recipes: { [ID]: () => recipeWith(ingredients) } });
+      expect(document.body.querySelector(".ingredient-group")).toBeNull();
+      expect(document.body.querySelectorAll("ul.ingredients")).toHaveLength(1);
+      expect(screen.getAllByRole("checkbox").map((box) => box.closest("label")?.textContent)).toEqual(ingredients);
+    },
+  );
+});

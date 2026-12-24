@@ -132,14 +132,17 @@ Trash:
 - `EditorRecipeSummary`: `RecipeSummary` plus `onToMakeList`.
 - `PublicRecipe`: `id`, `name`, `ingredients[]`, `prep[]?`, `steps[]`, `totalTimeMinutes?`, `servings?`, `tags[]`, `hasPhoto`.
   `prep` and `servings` are left out when the recipe has none (REC-20, REC-24), so older clients, which refuse unknown fields,
-  can still read the recipe.
+  can still read the recipe. Group headings (REC-28) are among `ingredients` as typed, such as `"Filling:"`; there is no
+  separate field for groups.
 - `EditorRecipe`: `PublicRecipe` plus `toMake?` (`addedAt`), `cookedAt[]` (newest first), `lastCookedAt?`, `timesCooked`,
   `notes[]?` (`RecipeNote`, oldest first). `notes` is left out when there are none, like `prep`, so older clients can still
   read recipes without notes.
 - `RecipeNote`: `id`, `text`, `addedAt` (REC-25). Not who added it, which isn't recorded.
 - `NoteRequest`: `{ text }`, the note as typed (REC-25).
 - `TagCount`: `tag`, `count`. `Tag`: a string.
-- `ShoppingItem`: `text` (the ingredient as entered), `recipeId`, `recipeName`.
+- `ShoppingItem`: `text` (the ingredient as entered), `recipeId`, `recipeName`, `group?`. `group` is the name of the ingredient's
+  group in its recipe (REC-28), left out for an ingredient in no named group, like `prep`, so older clients can still read the
+  list. Group headings are never items.
 - `ShoppingListLink`: `token`, `path` (`/list/{token}`, the client's page for it), `expiresAt`.
 - `SharedShoppingList`: `items[]` (`ShoppingItem`, the current list), `expiresAt`. No to-make dates, creation time or token.
 - `TagRequest`: `{ tag }`, the tag text as typed.

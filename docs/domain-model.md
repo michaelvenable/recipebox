@@ -69,7 +69,9 @@ The user-editable part of a recipe, validated as a unit so all errors are collec
 ```ts
 class RecipeContent {
   static create(input: RecipeContentInput): Result<RecipeContent>;
+  static fromStored(input: RecipeContentInput): Result<RecipeContent>;  // a saved recipe: no REC-28 empty-group check
   // name, ingredients, prep, steps, tags, totalTime?, servings?
+  get ingredientGroups(): readonly { name: string | undefined; ingredients: readonly TextEntry[] }[];  // REC-28
 }
 ```
 
@@ -77,6 +79,13 @@ Rules:
 - Ingredient, prep and step entries are trimmed and blank ones discarded before the "at least 1" check (REC-2).
 - Prep is optional: zero entries is valid, and a missing `prep` in the input means none (REC-20).
 - Order of ingredients, prep and steps is preserved exactly (REC-3).
+- Group headings (REC-28) are ingredient entries ending in a colon with text before it, stored as typed; `groupHeading(text)`
+  gives the group's name (the text before the colon, trimmed). `ingredientGroups` lists the groups in order, an unnamed group
+  first for ingredients before the first heading when there are any. Headings count for the 1,000-character rule but not as
+  ingredients for "at least 1". A heading with no ingredient after it is refused with `ingredients.emptyGroup` at that
+  heading's `ingredients[i]`. `RecipeContent.fromStored`, used when loading a snapshot and changing tags, skips only that last
+  rule, so content saved before REC-28 that ends in a colon line still loads. The client's copy of the rule is in
+  `packages/shared/src/ingredient-groups.ts`.
 - Duplicate tags collapse into one; at most 20 tags (REC-11).
 
 ### Recipe (aggregate root)
@@ -182,7 +191,7 @@ function tagsInUse(recipes: readonly Recipe[]): { tag: Tag; count: number }[];  
 function suggestTags(recipes: readonly Recipe[], forRecipe: Recipe | undefined, typed: string): Tag[];  // REC-12
 function trashContents(recipes: readonly Recipe[]): Recipe[];                                     // REC-14
 function toMakeList(recipes: readonly Recipe[]): Recipe[];                                        // PLAN-3
-function shoppingList(recipes: readonly Recipe[]): { ingredient: TextEntry; recipe: Recipe }[];   // PLAN-8
+function shoppingList(recipes: readonly Recipe[]): { ingredient: TextEntry; recipe: Recipe; group?: string }[];  // PLAN-8
 ```
 
 - `findRecipes`, `tagsInUse`, `suggestTags` and `orderForRediscovery` (below) skip deleted recipes (REC-6).
@@ -190,7 +199,8 @@ function shoppingList(recipes: readonly Recipe[]): { ingredient: TextEntry; reci
 - `toMakeList` returns non-deleted recipes on the to-make list, oldest added first; ties sorted by name (PLAN-3).
 - `shoppingList` returns every ingredient of every recipe in `toMakeList`, never combined, sorted by text ignoring case and
   accents (X-13); texts equal under X-13 (even if they differ in case or accents) by `RecipeName.compare`, then by recipe ID
-  so the order is stable. Prep and steps are left out (PLAN-8).
+  so the order is stable. Prep and steps are left out (PLAN-8). Group headings are left out; an ingredient in a named group
+  carries `group` (REC-28), and the same text twice in one recipe keeps the recipe's order.
 - `findRecipes` keeps recipes whose name matches (`RecipeName.matches`) and that have every picked tag, sorted by
   `RecipeName.compare` (REC-8). No name and no tags returns every recipe.
 - `tagsInUse` lists each tag on at least one recipe with its count, alphabetically. Tags on no recipe simply don't appear, so

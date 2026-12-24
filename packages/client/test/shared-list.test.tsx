@@ -538,3 +538,26 @@ describe("REC-27 PLAN-9 fractions and degrees on a shopping list link", () => {
     ]);
   });
 });
+
+describe("REC-28 PLAN-9 group names on a shopping list link", () => {
+  it('shows "Recipe · Group" for an ingredient in a named group, and the recipe alone otherwise', async () => {
+    const items: ShoppingItem[] = [
+      { text: "1 cup sugar", recipeId: CHILI_ID, recipeName: "Cinnamon Rolls", group: "Icing" },
+      { text: "2 eggs", recipeId: CHILI_ID, recipeName: "Cinnamon Rolls" },
+      { text: "3 cups flour", recipeId: CHILI_ID, recipeName: "Cinnamon Rolls", group: "Dough" },
+    ];
+    mockApi(VISITOR, (url, init) => {
+      if ((init.method ?? "GET") === "GET" && url.pathname === `/shopping-lists/${TOKEN}`) {
+        return jsonResponse(200, { items, expiresAt: EXPIRES } satisfies SharedShoppingList);
+      }
+      return undefined;
+    });
+    renderAt(`/list/${TOKEN}`);
+    await screen.findByRole("list", { name: "Shopping list" });
+    expect(lines()).toEqual([
+      ["1 cup sugar", "Cinnamon Rolls · Icing"],
+      ["2 eggs", "Cinnamon Rolls"],
+      ["3 cups flour", "Cinnamon Rolls · Dough"],
+    ]);
+  });
+});

@@ -682,3 +682,36 @@ describe("snapshot", () => {
     });
   });
 });
+
+describe("REC-28 ingredient groups on a recipe", () => {
+  const groupNames = (r: Recipe) => r.content.ingredientGroups.map((g) => g.name);
+
+  it("stores headings as typed among the ingredients and reads them back in their groups", () => {
+    const r = recipe({ ingredients: ["Dough:", "3 cups flour", "Icing:", "1 cup sugar"] });
+    expect(r.toSnapshot().ingredients).toEqual(["Dough:", "3 cups flour", "Icing:", "1 cup sugar"]);
+    expect(groupNames(Recipe.fromSnapshot(r.toSnapshot()))).toEqual(["Dough", "Icing"]);
+  });
+
+  it("refuses an edit leaving a heading with no ingredient after it, and changes nothing (REC-5)", () => {
+    const r = recipe();
+    const before = r.toSnapshot();
+    expect(errorKeys(r.revise({ ...padThai, ingredients: ["2 eggs", "Icing:"] }))).toEqual([
+      { code: "ingredients.emptyGroup", field: "ingredients[1]" },
+    ]);
+    expect(r.toSnapshot()).toEqual(before);
+  });
+
+  it("loads a recipe saved before REC-28 whose last ingredient ends in a colon, and still takes tag changes", () => {
+    const stored = { ...recipe().toSnapshot(), ingredients: ["2 eggs", "Garnish:"] };
+    const r = Recipe.fromSnapshot(stored);
+    expect(groupNames(r)).toEqual([undefined, "Garnish"]);
+    valueOf(r.attachTag("dinner"));
+    valueOf(r.removeTag("dinner"));
+    expect(r.toSnapshot()).toEqual(stored);
+  });
+
+  it("still refuses a stored recipe whose ingredients are only headings", () => {
+    const stored = { ...recipe().toSnapshot(), ingredients: ["Garnish:"] };
+    expect(() => Recipe.fromSnapshot(stored)).toThrow();
+  });
+});

@@ -353,6 +353,46 @@ describe("PLAN-8 shopping list", () => {
       expect(queryClient.getQueryData(shoppingListKeys.all)).toEqual(cached);
       expect(queryClient.getQueryState(shoppingListKeys.all)?.isInvalidated).toBe(true);
     });
+
+    describe("REC-28 a recipe with group headings", () => {
+      const ROLLS_ID = "0b6a3c2e-0000-4000-8000-000000000031";
+      const ROLLS = recipe(ROLLS_ID, "Rolls", {
+        ingredients: ["2 eggs", "Icing:", "sugar"],
+        steps: ["Bake."],
+        toMake: { addedAt: "2026-10-01T08:00:00.000Z" },
+      });
+      // As the server sends Rolls' lines: the heading isn't one, and "sugar" is in the Icing group.
+      const CACHED: ShoppingItem[] = [
+        { text: "2 eggs", recipeId: ROLLS_ID, recipeName: "Rolls" },
+        { text: "sugar", recipeId: ROLLS_ID, recipeName: "Rolls", group: "Icing" },
+      ];
+
+      it("does not keep showing the old group once the heading is removed", () => {
+        mockApi(EDITOR, () => never());
+        const { queryClient } = renderAt("/");
+        queryClient.setQueryData<ShoppingItem[]>(shoppingListKeys.all, CACHED);
+        act(() => showSavedRecipe(queryClient, { ...ROLLS, ingredients: ["2 eggs", "sugar"] }, { tagsChanged: true }));
+        const after = queryClient.getQueryData<ShoppingItem[]>(shoppingListKeys.all);
+        expect(after?.some((item) => item.group === "Icing") ?? false).toBe(false);
+      });
+
+      it("does not keep showing the old group once the heading is renamed", () => {
+        mockApi(EDITOR, () => never());
+        const { queryClient } = renderAt("/");
+        queryClient.setQueryData<ShoppingItem[]>(shoppingListKeys.all, CACHED);
+        act(() => showSavedRecipe(queryClient, { ...ROLLS, ingredients: ["2 eggs", "Glaze:", "sugar"] }, { tagsChanged: true }));
+        expect(queryClient.getQueryData(shoppingListKeys.all)).toBeUndefined();
+      });
+
+      it("keeps the cached lines, marked for reload, when its ingredients and groups are unchanged", () => {
+        mockApi(EDITOR, () => never());
+        const { queryClient } = renderAt("/");
+        queryClient.setQueryData<ShoppingItem[]>(shoppingListKeys.all, CACHED);
+        act(() => showSavedRecipe(queryClient, { ...ROLLS, hasPhoto: true }, { tagsChanged: false }));
+        expect(queryClient.getQueryData(shoppingListKeys.all)).toEqual(CACHED);
+        expect(queryClient.getQueryState(shoppingListKeys.all)?.isInvalidated).toBe(true);
+      });
+    });
   });
 
   it.each([
@@ -398,5 +438,32 @@ describe("REC-27 PLAN-8 fractions and degrees on the shopping list", () => {
     await screen.findByRole("list", { name: "Shopping list" });
     await userEvent.click(screen.getByRole("checkbox", { name: "2½ cups flour, Shakshuka" }));
     expect(checkboxes().map((box) => box.checked)).toEqual([false, true]);
+  });
+});
+
+describe("REC-28 PLAN-8 group names on the shopping list", () => {
+  const ROLLS_ID = "0b6a3c2e-0000-4000-8000-000000000024";
+  // As the server sends them: headings left out, the same line in two groups in the recipe's order.
+  const answer: ShoppingItem[] = [
+    { text: "1 egg", recipeId: ROLLS_ID, recipeName: "Cappuccino Cinnamon Rolls" },
+    { text: "2 Tbsp. butter, softened", recipeId: ROLLS_ID, recipeName: "Cappuccino Cinnamon Rolls", group: "Dough" },
+    { text: "2 Tbsp. butter, softened", recipeId: ROLLS_ID, recipeName: "Cappuccino Cinnamon Rolls", group: "Icing" },
+  ];
+
+  it('spec example: shows "Recipe · Group" for an ingredient in a named group, and the recipe alone otherwise', async () => {
+    await openShoppingList({ shopping: () => jsonResponse(200, answer) });
+    await screen.findByRole("list", { name: "Shopping list" });
+    expect(lines()).toEqual([
+      ["1 egg", "Cappuccino Cinnamon Rolls"],
+      ["2 Tbsp. butter, softened", "Cappuccino Cinnamon Rolls · Dough"],
+      ["2 Tbsp. butter, softened", "Cappuccino Cinnamon Rolls · Icing"],
+    ]);
+  });
+
+  it("ticks the same ingredient in two groups apart", async () => {
+    await openShoppingList({ shopping: () => jsonResponse(200, answer) });
+    await screen.findByRole("list", { name: "Shopping list" });
+    await userEvent.click(screen.getByRole("checkbox", { name: "2 Tbsp. butter, softened, Cappuccino Cinnamon Rolls · Icing" }));
+    expect(checkboxes().map((box) => box.checked)).toEqual([false, false, true]);
   });
 });

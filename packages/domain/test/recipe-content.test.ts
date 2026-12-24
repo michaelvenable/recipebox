@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RecipeContent, type RecipeContentInput } from "../src/index.js";
+import { groupHeading, RecipeContent, type RecipeContentInput } from "../src/index.js";
 import { errorKeys, expectEveryErrorHasMessage, valueOf } from "./helpers.js";
 
 const valid: RecipeContentInput = {
@@ -275,5 +275,134 @@ describe("REC-11 tag rules", () => {
   it("counts tags after duplicates collapse", () => {
     const twenty = tagNames(20);
     expect(content({ tags: [...twenty, " TAG00 ", "tag19"] }).tags).toHaveLength(20);
+  });
+});
+
+describe("REC-28 ingredient groups", () => {
+  const groups = (c: RecipeContent) => c.ingredientGroups.map((g) => [g.name, texts(g.ingredients)] as const);
+
+  it('spec example: ["Dough:", "3 cups flour", "Icing:", "1 cup sugar"] makes groups "Dough" and "Icing", one item each', () => {
+    const c = content({ ingredients: ["Dough:", "3 cups flour", "Icing:", "1 cup sugar"] });
+    expect(groups(c)).toEqual([
+      ["Dough", ["3 cups flour"]],
+      ["Icing", ["1 cup sugar"]],
+    ]);
+  });
+
+  it("saves headings as typed, as ingredient entries", () => {
+    const c = content({ ingredients: ["Dough:", "3 cups flour", "  Icing :  ", "1 cup sugar"] });
+    expect(texts(c.ingredients)).toEqual(["Dough:", "3 cups flour", "Icing :", "1 cup sugar"]);
+  });
+
+  it('spec example: ["2 eggs", "Sauce:", "1 can tomatoes"] makes an unnamed group with "2 eggs", then "Sauce"', () => {
+    const c = content({ ingredients: ["2 eggs", "Sauce:", "1 can tomatoes"] });
+    expect(groups(c)).toEqual([
+      [undefined, ["2 eggs"]],
+      ["Sauce", ["1 can tomatoes"]],
+    ]);
+  });
+
+  it('spec example: ["Dough:", "3 cups flour", "Icing:"] is rejected, naming "Icing", at the heading\'s line', () => {
+    const result = create({ ingredients: ["Dough:", "3 cups flour", "Icing:"] });
+    expect(errorKeys(result)).toEqual([{ code: "ingredients.emptyGroup", field: "ingredients[2]" }]);
+    expect(result.ok ? "" : result.errors[0]?.message).toContain('"Icing"');
+  });
+
+  it("rejects a heading followed directly by another heading, naming it", () => {
+    const result = create({ ingredients: ["Dough:", "Icing:", "1 cup sugar"] });
+    expect(errorKeys(result)).toEqual([{ code: "ingredients.emptyGroup", field: "ingredients[0]" }]);
+    expect(result.ok ? "" : result.errors[0]?.message).toContain('"Dough"');
+  });
+
+  it("gives the heading's position in the input, blank entries included, and reports every empty group", () => {
+    expect(errorKeys(create({ ingredients: ["", "A:", "  ", "B:", "salt", "C:", ""] }))).toEqual([
+      { code: "ingredients.emptyGroup", field: "ingredients[1]" },
+      { code: "ingredients.emptyGroup", field: "ingredients[5]" },
+    ]);
+  });
+
+  it("doesn't count a blank line as an ingredient of a group", () => {
+    expect(errorKeys(create({ ingredients: ["Dough:", "   ", "Icing:", "sugar"] }))).toEqual([
+      { code: "ingredients.emptyGroup", field: "ingredients[0]" },
+    ]);
+  });
+
+  it('spec example: ["Dough:"] is rejected: at least 1 ingredient required', () => {
+    expect(errorKeys(create({ ingredients: ["Dough:"] }))).toEqual([{ code: "ingredients.required", field: "ingredients" }]);
+    expect(errorKeys(create({ ingredients: ["Dough:", "Icing:"] }))).toEqual([
+      { code: "ingredients.required", field: "ingredients" },
+    ]);
+  });
+
+  it("reports an empty group alongside other content errors (REC-1)", () => {
+    expect(errorKeys(create({ name: " ", ingredients: ["salt", "Garnish:"] }))).toEqual([
+      { code: "name.required", field: "name" },
+      { code: "ingredients.emptyGroup", field: "ingredients[1]" },
+    ]);
+  });
+
+  it('spec example: "  Filling :  " is a heading named "Filling"', () => {
+    expect(groups(content({ ingredients: ["  Filling :  ", "1 cup jam"] }))).toEqual([["Filling", ["1 cup jam"]]]);
+  });
+
+  it('spec example: ":" is an ingredient, not a heading', () => {
+    expect(groups(content({ ingredients: [":"] }))).toEqual([[undefined, [":"]]]);
+    expect(groups(content({ ingredients: ["Dough:", ":"] }))).toEqual([["Dough", [":"]]]);
+    expect(groups(content({ ingredients: ["  :  "] }))).toEqual([[undefined, [":"]]]);
+  });
+
+  it('spec example: "Serve with: rice" is an ingredient: the colon isn\'t at the end', () => {
+    expect(groups(content({ ingredients: ["Serve with: rice"] }))).toEqual([[undefined, ["Serve with: rice"]]]);
+  });
+
+  it('spec example: ["2 eggs", "1 can tomatoes"] is one unnamed group, as before', () => {
+    expect(groups(content({ ingredients: ["2 eggs", "1 can tomatoes"] }))).toEqual([[undefined, ["2 eggs", "1 can tomatoes"]]]);
+  });
+
+  it("keeps two groups with the same name apart, in order", () => {
+    expect(groups(content({ ingredients: ["Dough:", "flour", "Dough:", "water"] }))).toEqual([
+      ["Dough", ["flour"]],
+      ["Dough", ["water"]],
+    ]);
+  });
+
+  it("applies REC-1's 1,000-character rule to headings", () => {
+    const heading = `${"x".repeat(999)}:`;
+    expect(groups(content({ ingredients: [heading, "salt"] }))).toEqual([["x".repeat(999), ["salt"]]]);
+    expect(errorKeys(create({ ingredients: [`${"x".repeat(1000)}:`, "salt"] }))).toEqual([
+      { code: "entry.tooLong", field: "ingredients[0]" },
+    ]);
+  });
+
+  it("has no groups for prep entries and steps", () => {
+    const c = content({ prep: ["Before:"], steps: ["Then:"] });
+    expect(texts(c.prep)).toEqual(["Before:"]);
+    expect(texts(c.steps)).toEqual(["Then:"]);
+  });
+
+  it("fromStored loads content saved before REC-28 that ends in a heading, keeping its other rules", () => {
+    const stored = { ...valid, ingredients: ["2 eggs", "Garnish:"] };
+    expect(groups(valueOf(RecipeContent.fromStored(stored)))).toEqual([
+      [undefined, ["2 eggs"]],
+      ["Garnish", []],
+    ]);
+    expect(errorKeys(RecipeContent.fromStored({ ...valid, ingredients: ["Garnish:"] }))).toEqual([
+      { code: "ingredients.required", field: "ingredients" },
+    ]);
+  });
+});
+
+describe("REC-28 what is a group heading", () => {
+  it.each([
+    ["Filling:", "Filling"],
+    ["  Filling :  ", "Filling"],
+    ["For the sauce:", "For the sauce"],
+    ["Note: icing:", "Note: icing"],
+  ])("%j is a heading named %j", (text, name) => {
+    expect(groupHeading(text)).toBe(name);
+  });
+
+  it.each([":", "  :  ", "Serve with: rice", "2 eggs", "", "Dough :x"])("%j is not a heading", (text) => {
+    expect(groupHeading(text)).toBeUndefined();
   });
 });

@@ -1,6 +1,13 @@
 // The changes an editor makes from the recipe view, and what each one makes stale.
 import { type Mutation, type QueryClient, useIsMutating, useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
-import type { EditorRecipe, RecipeSummary, RediscoverEntry, ShoppingItem, ToMakeEntry } from "@recipebox/shared";
+import {
+  type EditorRecipe,
+  type RecipeSummary,
+  type RediscoverEntry,
+  type ShoppingItem,
+  type ToMakeEntry,
+  ingredientGroups,
+} from "@recipebox/shared";
 import { ApiError } from "../api/client.js";
 import { planKeys, recipeKeys, rediscoverKeys, shoppingListKeys, tagKeys } from "../api/query-keys.js";
 import { type ListedRecipe, addToPlan, markCooked, removeFromPlan } from "../api/recipes.js";
@@ -85,12 +92,19 @@ export function withoutShoppingItems(items: ShoppingItem[], recipeId: string): S
   return items.filter((item) => item.recipeId !== recipeId);
 }
 
-/** Whether the cached lines of `recipe` are exactly its ingredients and name. Order doesn't matter: only equality is checked. */
+/**
+ * Whether the cached lines of `recipe` are exactly its ingredients, each with its group (REC-28), and its name. Headings aren't
+ * lines, so the ingredients are read into groups first: removing or renaming a heading changes the lines' groups even when
+ * their texts stay the same. Order doesn't matter: only equality is checked.
+ */
 function showsCurrentIngredients(items: readonly ShoppingItem[], recipe: EditorRecipe): boolean {
   const own = items.filter((item) => item.recipeId === recipe.id);
   if (own.some((item) => item.recipeName !== recipe.name)) return false;
-  const cached = own.map((item) => item.text).sort();
-  const current = [...recipe.ingredients].sort();
+  const line = (group: string | undefined, text: string) => JSON.stringify([group ?? null, text]);
+  const cached = own.map((item) => line(item.group, item.text)).sort();
+  const current = ingredientGroups(recipe.ingredients)
+    .flatMap((group) => group.ingredients.map((ingredient) => line(group.name, ingredient.text)))
+    .sort();
   return cached.length === current.length && cached.every((text, i) => text === current[i]);
 }
 

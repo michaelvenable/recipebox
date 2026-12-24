@@ -84,10 +84,14 @@ export function toMakeList(recipes: readonly Recipe[]): Recipe[] {
     .map((entry) => entry.recipe);
 }
 
-/** One line of the shopping list (PLAN-8): an ingredient as entered, and the recipe it comes from. */
+/**
+ * One line of the shopping list (PLAN-8): an ingredient as entered, the recipe it comes from, and the name of its group in that
+ * recipe when it is in a named one (REC-28); none for the unnamed group or a recipe without headings.
+ */
 export interface ShoppingItem {
   ingredient: TextEntry;
   recipe: Recipe;
+  group?: string;
 }
 
 /**
@@ -98,10 +102,19 @@ export interface ShoppingItem {
  * accents, such as "Eggs" and "eggs", count as equal here, and so do "2 1/2 cups" and "2-1/2 cups".
  * Prep entries and steps are not included. Deleted recipes are skipped, as on the list (REC-6, PLAN-6). Recipes with the same
  * name fall back to their id, so the order is the same on every request.
+ *
+ * Group headings are not items (REC-28, PLAN-8); an ingredient in a named group carries the group's name. The same text twice
+ * in one recipe, as in two groups, keeps the recipe's order: the sort is stable and nothing after the recipe tells them apart.
  */
 export function shoppingList(recipes: readonly Recipe[]): ShoppingItem[] {
   return toMakeList(recipes)
-    .flatMap((recipe) => recipe.content.ingredients.map((ingredient) => ({ ingredient, recipe })))
+    .flatMap((recipe) =>
+      recipe.content.ingredientGroups.flatMap(({ name, ingredients }) =>
+        ingredients.map((ingredient): ShoppingItem =>
+          name === undefined ? { ingredient, recipe } : { ingredient, recipe, group: name },
+        ),
+      ),
+    )
     .sort(
       (a, b) =>
         collateText(withSymbols(a.ingredient.value), withSymbols(b.ingredient.value)) ||

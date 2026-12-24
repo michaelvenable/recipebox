@@ -48,17 +48,22 @@ export function useTicks(): TickState {
 }
 
 /**
- * Identifies a line by its recipe, its text and which of that recipe's identical lines it is, so a tick stays on its line when
- * the list reloads with lines added or removed around it.
+ * Identifies a line by its recipe, its group (REC-28), its text and which of that recipe's identical lines it is, so a tick stays
+ * on its line when the list reloads with lines added or removed around it.
  */
 export function lineKeys(items: readonly ShoppingItem[]): string[] {
   const seen = new Map<string, number>();
   return items.map((item) => {
-    const base = JSON.stringify([item.recipeId, item.text]);
+    const base = JSON.stringify([item.recipeId, item.group ?? null, item.text]);
     const occurrence = seen.get(base) ?? 0;
     seen.set(base, occurrence + 1);
     return `${base}#${occurrence}`;
   });
+}
+
+/** The recipe's name, followed by the group's when the ingredient is in a named group (REC-28, PLAN-8, PLAN-9). */
+export function recipeLine(item: ShoppingItem): string {
+  return item.group === undefined ? item.recipeName : `${item.recipeName} · ${item.group}`;
 }
 
 interface ShoppingItemsProps extends Ticks {
@@ -83,7 +88,8 @@ export function ShoppingItems({ items, ticks, toggle }: ShoppingItemsProps) {
                 <span className="shopping-item-name">{withSymbols(item.text)}</span>
                 {/* So the checkbox is read as "6 eggs, Shakshuka" rather than run together. */}
                 <span className="visually-hidden">,</span>{" "}
-                <span className="shopping-item-recipe">{item.recipeName}</span>
+                {/* REC-28: "Cappuccino Cinnamon Rolls · Icing" for an ingredient in a named group, the recipe alone otherwise. */}
+                <span className="shopping-item-recipe">{recipeLine(item)}</span>
               </span>
             </label>
           </li>

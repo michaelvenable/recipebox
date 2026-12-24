@@ -345,7 +345,8 @@ export class Recipe {
     const content = orThrow(
       s,
       "content",
-      RecipeContent.create({
+      // Not `create`: content saved before REC-28 may have a heading with nothing under it (RecipeContent.fromStored).
+      RecipeContent.fromStored({
         name: s.name,
         ingredients: s.ingredients,
         prep: s.prep,
@@ -407,9 +408,12 @@ function contentInput(content: RecipeContent): RecipeContentInput {
   };
 }
 
-/** The same content with a different tag set; rebuilt through `RecipeContent` so tags stay unique and sorted (REC-11). */
+/**
+ * The same content with a different tag set; rebuilt through `RecipeContent` so tags stay unique and sorted (REC-11). As stored
+ * content, so a tag change works on content saved before REC-28 (RecipeContent.fromStored).
+ */
 function withTags(content: RecipeContent, tags: readonly Tag[]): RecipeContent {
-  const rebuilt = RecipeContent.create({ ...contentInput(content), tags: tags.map((t) => t.value) });
+  const rebuilt = RecipeContent.fromStored({ ...contentInput(content), tags: tags.map((t) => t.value) });
   if (!rebuilt.ok) {
     throw new Error(`Valid content became invalid when changing tags: ${JSON.stringify(rebuilt.errors)}`);
   }

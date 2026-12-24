@@ -442,3 +442,19 @@ describe("PLAN-9 link codes never reach the logs", () => {
     expect(lines.join("\n")).not.toContain("secret");
   });
 });
+
+describe("REC-28 PLAN-9 group headings on the shared list", () => {
+  it("shows the same items as the editor's list: no headings, each grouped item with its group", async () => {
+    const { app, recipes } = await sharedListApp();
+    await seed(recipes, content("Cinnamon Rolls", { ingredients: ["Dough:", "3 cups flour", "Icing:", "1 cup sugar"] }), {
+      toMakeAt: "2026-09-01T08:00:00.000Z",
+    });
+    const link = await sendLink(app);
+    const shared = await opened(app, link.token);
+    expect(shared.items.map((i) => [i.text, i.recipeName, i.group])).toEqual([
+      ["1 cup sugar", "Cinnamon Rolls", "Icing"],
+      ["3 cups flour", "Cinnamon Rolls", "Dough"],
+    ]);
+    expect(shared.items).toEqual((await get(app, "/plan/shopping-list", AS_EDITOR)).json());
+  });
+});

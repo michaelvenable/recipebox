@@ -102,6 +102,8 @@ const openEdit = (fake: FakeApi = {}, recipe: EditorRecipe = PAD_THAI) =>
 const TIME_HINT = "Optional. Examples: 1:30, :45.";
 /** REC-27: under the Ingredients, Prep and Steps boxes. */
 const SYMBOLS_HINT = "On the recipe, 1/2 shows as ½ and 350 deg as 350°.";
+/** REC-28: under the Ingredients box only, after the REC-27 hint. */
+const GROUPS_HINT = "A line ending in a colon, like Filling:, starts a group.";
 
 const field = (name: string) => screen.getByRole("textbox", { name });
 const button = (name: string) => screen.getByRole("button", { name });
@@ -180,7 +182,7 @@ describe("REC-1 create", () => {
     expect(field("Name")).toHaveAccessibleDescription("Name must be at most 200 characters.");
     // REC-21: the error names the line of the entry it is about.
     expect(field("Ingredients")).toHaveAttribute("aria-invalid", "true");
-    expect(field("Ingredients")).toHaveAccessibleDescription(`Line 2: An entry must be at most 1000 characters. ${SYMBOLS_HINT}`);
+    expect(field("Ingredients")).toHaveAccessibleDescription(`Line 2: An entry must be at most 1000 characters. ${SYMBOLS_HINT} ${GROUPS_HINT}`);
     expect(field("Steps")).not.toHaveAttribute("aria-invalid");
     expect(field("Total time")).toHaveAttribute("aria-invalid", "true");
     expect(field("Total time")).toHaveAccessibleDescription(`Total time must be from 1 to 1440 minutes. ${TIME_HINT}`);
@@ -198,7 +200,9 @@ describe("REC-1 create", () => {
     const summary = await screen.findByText("Not saved. Fix the 3 fields marked below.");
     expect(summary.closest("[role=alert]")).toHaveFocus();
     expect(field("Name")).toHaveAccessibleDescription("Enter a name (up to 200 characters).");
-    expect(field("Ingredients")).toHaveAccessibleDescription(`Add at least one ingredient. Blank lines are ignored. ${SYMBOLS_HINT}`);
+    expect(field("Ingredients")).toHaveAccessibleDescription(
+      `Add at least one ingredient. Blank lines are ignored. ${SYMBOLS_HINT} ${GROUPS_HINT}`,
+    );
     expect(field("Steps")).toHaveAccessibleDescription(`Add at least one step. Blank lines are ignored. ${SYMBOLS_HINT}`);
     // Prep is optional (REC-20).
     expect(field("Prep")).not.toHaveAttribute("aria-invalid");
@@ -396,9 +400,11 @@ describe("REC-21 one entry per line", () => {
 describe("REC-27 fractions and degrees in the form", () => {
   it("shows the hint under the Ingredients, Prep and Steps boxes, and under no other field", async () => {
     await openNew();
-    for (const name of ["Ingredients", "Prep", "Steps"]) {
+    for (const name of ["Prep", "Steps"]) {
       expect(field(name)).toHaveAccessibleDescription(SYMBOLS_HINT);
     }
+    // REC-28: the Ingredients box has the groups hint after it.
+    expect(field("Ingredients")).toHaveAccessibleDescription(`${SYMBOLS_HINT} ${GROUPS_HINT}`);
     expect(screen.getAllByText(SYMBOLS_HINT)).toHaveLength(3);
     for (const name of ["Name", "Total time", "Servings", "Tags"]) {
       expect(field(name)).not.toHaveAccessibleDescription(expect.stringContaining(SYMBOLS_HINT));
@@ -972,5 +978,63 @@ describe("REC-24 servings in the form", () => {
     expect(await screen.findByText("Not saved. Fix the field marked below.")).toBeInTheDocument();
     expect(field("Servings")).toHaveAccessibleDescription(`Enter the number of people, like 4. ${SERVINGS_HINT}`);
     expect(changes(fetchMock)).toEqual([]);
+  });
+});
+
+describe("REC-28 ingredient groups in the form", () => {
+  /** The groups listed under the Ingredients box, or undefined when the list isn't shown. */
+  function groupsRead(): string[] | undefined {
+    const list = screen.queryByRole("list", { name: "Ingredient groups" });
+    return list === null ? undefined : within(list).getAllByRole("listitem").map((li) => li.textContent ?? "");
+  }
+
+  it("shows the hint under the Ingredients box only", async () => {
+    await openNew();
+    expect(screen.getAllByText(GROUPS_HINT)).toHaveLength(1);
+    expect(field("Ingredients")).toHaveAccessibleDescription(expect.stringContaining(GROUPS_HINT));
+    for (const name of ["Prep", "Steps", "Name", "Tags"]) {
+      expect(field(name)).not.toHaveAccessibleDescription(expect.stringContaining(GROUPS_HINT));
+    }
+  });
+
+  it("lists the groups read as the editor types, only while there is a heading", async () => {
+    await openNew();
+    await userEvent.type(field("Ingredients"), "2 eggs{Enter}1 lime");
+    expect(groupsRead()).toBeUndefined();
+
+    await userEvent.type(field("Ingredients"), "{Enter}Dough:");
+    expect(groupsRead()).toEqual(["No heading · 2", "Dough · 0"]);
+
+    await userEvent.type(field("Ingredients"), "{Enter}3 cups flour{Enter}{Enter}1 tsp salt{Enter}  Icing :  {Enter}1 cup sugar");
+    expect(groupsRead()).toEqual(["No heading · 2", "Dough · 2", "Icing · 1"]);
+
+    await userEvent.clear(field("Ingredients"));
+    await userEvent.type(field("Ingredients"), "Serve with: rice{Enter}:");
+    expect(groupsRead()).toBeUndefined();
+  });
+
+  it('leaves out "No heading" when nothing comes before the first heading', async () => {
+    await openEdit({}, { ...PAD_THAI, ingredients: ["Dough:", "3 cups flour", "Icing:", "1 cup sugar"] });
+    expect(field("Ingredients")).toHaveValue("Dough:\n3 cups flour\nIcing:\n1 cup sugar");
+    expect(groupsRead()).toEqual(["Dough · 1", "Icing · 1"]);
+  });
+
+  it("sends headings as typed, as ingredient lines", async () => {
+    const { fetchMock } = await openEdit({ change: () => PAD_THAI });
+    await userEvent.clear(field("Ingredients"));
+    await userEvent.type(field("Ingredients"), "Dough:{Enter}3 cups flour");
+    await save();
+    await waitFor(() => expect(changes(fetchMock)).toHaveLength(1));
+    expect(changes(fetchMock)[0]?.body).toMatchObject({ ingredients: ["Dough:", "3 cups flour"] });
+  });
+
+  it("shows the server's refusal of a heading with no ingredients on its line", async () => {
+    const message = '"Icing" has no ingredients. Add them under its heading, or remove the heading.';
+    await openEdit({ change: () => refused(400, "ingredients.emptyGroup", message, "ingredients[2]") });
+    await userEvent.clear(field("Ingredients"));
+    await userEvent.type(field("Ingredients"), "Dough:{Enter}3 cups flour{Enter}Icing:");
+    await save();
+    await screen.findByText("Not saved. Fix the field marked below.");
+    expect(field("Ingredients")).toHaveAccessibleDescription(`Line 3: ${message} ${SYMBOLS_HINT} ${GROUPS_HINT}`);
   });
 });

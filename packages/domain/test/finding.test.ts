@@ -476,3 +476,43 @@ describe("collection functions don't change their input", () => {
     expect(findRecipes(list, {})).not.toBe(list);
   });
 });
+
+describe("REC-28 PLAN-8 group headings on the shopping list", () => {
+  const planned = (name: string, ingredients: string[]): Recipe => {
+    const r = recipe(name, [], { ingredients });
+    valueOf(r.addToMakeList(at("2026-10-01T12:00:00Z")));
+    return r;
+  };
+  const rows = (items: ReturnType<typeof shoppingList>) =>
+    items.map((i) => [i.ingredient.value, i.recipe.content.name.value, i.group] as const);
+
+  it("spec example: the same ingredient in two groups appears twice, with each group, in the recipe's order", () => {
+    // Icing comes first in this recipe, so recipe order and group-name order differ.
+    const rolls = planned("Cappuccino Cinnamon Rolls", [
+      "Icing:",
+      "2 Tbsp. butter, softened",
+      "1 cup powdered sugar",
+      "Dough:",
+      "2 Tbsp. butter, softened",
+      "3 cups flour",
+    ]);
+    expect(rows(shoppingList([rolls]))).toEqual([
+      ["1 cup powdered sugar", "Cappuccino Cinnamon Rolls", "Icing"],
+      ["2 Tbsp. butter, softened", "Cappuccino Cinnamon Rolls", "Icing"],
+      ["2 Tbsp. butter, softened", "Cappuccino Cinnamon Rolls", "Dough"],
+      ["3 cups flour", "Cappuccino Cinnamon Rolls", "Dough"],
+    ]);
+  });
+
+  it("leaves out headings and gives no group to the unnamed group or a recipe without headings", () => {
+    const shakshuka = planned("Shakshuka", ["6 eggs", "Sauce:", "1 can tomatoes"]);
+    const chili = planned("Chili", ["1 can tomatoes"]);
+    const items = shoppingList([shakshuka, chili]);
+    expect(rows(items)).toEqual([
+      ["1 can tomatoes", "Chili", undefined],
+      ["1 can tomatoes", "Shakshuka", "Sauce"],
+      ["6 eggs", "Shakshuka", undefined],
+    ]);
+    expect(items.filter((i) => "group" in i).map((i) => i.group)).toEqual(["Sauce"]);
+  });
+});

@@ -300,3 +300,28 @@ describe("PLAN-8 shopping list", () => {
     expect(await storedSnapshots(repository)).toEqual(before);
   });
 });
+
+describe("REC-28 PLAN-8 group headings on the shopping list", () => {
+  it("spec example: headings aren't items; grouped items carry their group, left out of the JSON otherwise", async () => {
+    const { app, repository } = await recipeApp();
+    const rolls = await seed(
+      repository,
+      content("Cappuccino Cinnamon Rolls", {
+        ingredients: ["1 egg", "Dough:", "2 Tbsp. butter, softened", "Icing:", "2 Tbsp. butter, softened"],
+      }),
+      { toMakeAt: "2026-09-01T08:00:00.000Z" },
+    );
+    const res = await get(app, "/plan/shopping-list", AS_EDITOR);
+    expect(res.statusCode, res.body).toBe(200);
+    const id = rolls.id.value;
+    const name = "Cappuccino Cinnamon Rolls";
+    // Raw JSON, not parsed: an item outside a named group has no "group" key at all (strict shapes, docs/api.md).
+    expect(res.json()).toEqual([
+      { text: "1 egg", recipeId: id, recipeName: name },
+      { text: "2 Tbsp. butter, softened", recipeId: id, recipeName: name, group: "Dough" },
+      { text: "2 Tbsp. butter, softened", recipeId: id, recipeName: name, group: "Icing" },
+    ]);
+    expect(Object.keys((res.json() as Record<string, unknown>[])[0] ?? {}).sort()).toEqual(["recipeId", "recipeName", "text"]);
+    expect(ShoppingItem.array().parse(res.json())).toHaveLength(3);
+  });
+});

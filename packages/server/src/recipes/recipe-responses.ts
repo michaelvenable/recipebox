@@ -116,11 +116,17 @@ export function toRediscoverEntry(recipe: Recipe): RediscoverEntry {
 }
 
 /**
- * One line of the shopping list (PLAN-8): the ingredient as entered, its recipe's id and name. For editors, and for anyone
- * with a shopping list link (PLAN-9); nothing in it is private (X-1).
+ * One line of the shopping list (PLAN-8): the ingredient as entered, its recipe's id and name, and its group's name when it is
+ * in a named one (REC-28). For editors, and for anyone with a shopping list link (PLAN-9); nothing in it is private (X-1).
  */
 export function toShoppingItem(item: DomainShoppingItem): ShoppingItem {
-  return { text: item.ingredient.value, recipeId: item.recipe.id.value, recipeName: item.recipe.content.name.value };
+  return {
+    text: item.ingredient.value,
+    recipeId: item.recipe.id.value,
+    recipeName: item.recipe.content.name.value,
+    // Left out when there is none, like prep, so clients from before groups (strict shapes) can still read the list.
+    group: item.group,
+  };
 }
 
 /**

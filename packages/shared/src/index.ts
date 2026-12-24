@@ -31,3 +31,10 @@ export {
 } from "./recipes.js";
 export { ImportStatus, PhotoRotation, PhotoRotations } from "./imports.js";
 export { withSymbols } from "./symbols.js";
+export {
+  groupHeading,
+  hasGroupHeadings,
+  ingredientGroups,
+  type GroupedIngredient,
+  type IngredientGroup,
+} from "./ingredient-groups.js";

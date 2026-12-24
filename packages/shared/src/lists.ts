@@ -19,11 +19,15 @@ export const ToMakeEntry = RecipeSummary.extend({
 });
 export type ToMakeEntry = z.infer<typeof ToMakeEntry>;
 
-/** GET /plan/shopping-list returns ShoppingItem[] (PLAN-8): one ingredient as entered, with the recipe it comes from. */
+/**
+ * GET /plan/shopping-list returns ShoppingItem[] (PLAN-8): one ingredient as entered, with the recipe it comes from and, when it
+ * is in a named group of that recipe, the group's name (REC-28). `group` is left out otherwise.
+ */
 export const ShoppingItem = z.strictObject({
   text: z.string(),
   recipeId: z.string(),
   recipeName: z.string(),
+  group: z.string().optional(),
 });
 export type ShoppingItem = z.infer<typeof ShoppingItem>;
 

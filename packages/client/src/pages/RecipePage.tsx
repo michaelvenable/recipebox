@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { type EditorRecipe, withSymbols } from "@recipebox/shared";
+import { type EditorRecipe, type GroupedIngredient, hasGroupHeadings, ingredientGroups, withSymbols } from "@recipebox/shared";
 import { Link, useNavigate, useParams } from "react-router";
 import { ApiError } from "../api/client.js";
 import { recipeKeys } from "../api/query-keys.js";
@@ -121,22 +121,24 @@ function RecipeContent({ recipe }: { recipe: ViewedRecipe }) {
           <div className="section-header">
             <h2 id="ingredients-heading">Ingredients</h2>
           </div>
-          {/* REC-3: in the order entered. */}
-          <ul className="ingredients">
-            {recipe.ingredients.map((ingredient, index) => (
-              <li key={index}>
-                <label className={ingredientTicks.has(index) ? "ingredient ticked" : "ingredient"}>
-                  <input
-                    type="checkbox"
-                    checked={ingredientTicks.has(index)}
-                    onChange={() => setIngredientTicks((ticks) => toggled(ticks, index))}
-                  />
-                  {/* REC-27: shown with fraction and degree symbols; saved as typed. */}
-                  <span>{withSymbols(ingredient)}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
+          {/* REC-3: in the order entered. REC-28: a card per group once there is a heading; otherwise one list, as before. */}
+          {hasGroupHeadings(recipe.ingredients) ? (
+            <div className="ingredient-groups">
+              {ingredientGroups(recipe.ingredients).map((group, position) => (
+                <div key={position} className="ingredient-group">
+                  {/* As typed, without the colon; the unnamed group's card has no name. */}
+                  {group.name !== undefined && <h3 className="ingredient-group-name">{group.name}</h3>}
+                  <IngredientList ingredients={group.ingredients} ticks={ingredientTicks} setTicks={setIngredientTicks} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <IngredientList
+              ingredients={recipe.ingredients.map((text, index) => ({ text, index }))}
+              ticks={ingredientTicks}
+              setTicks={setIngredientTicks}
+            />
+          )}
         </section>
       </div>
 
@@ -153,6 +155,33 @@ function RecipeContent({ recipe }: { recipe: ViewedRecipe }) {
         {editorRecipe !== undefined && <BottomActions recipe={editorRecipe} busy={change.busy} />}
       </div>
     </article>
+  );
+}
+
+interface IngredientListProps {
+  ingredients: readonly GroupedIngredient[];
+  ticks: Ticks;
+  setTicks: (update: (ticks: Ticks) => Ticks) => void;
+}
+
+/**
+ * Ingredients, each with a checkbox to tick off while cooking (REC-19). Ticks are by position among all the entries, so they
+ * don't depend on which card an ingredient is in (REC-28); headings are never in the list, so they have no checkbox.
+ */
+function IngredientList({ ingredients, ticks, setTicks }: IngredientListProps) {
+  if (ingredients.length === 0) return null;
+  return (
+    <ul className="ingredients">
+      {ingredients.map(({ text, index }) => (
+        <li key={index}>
+          <label className={ticks.has(index) ? "ingredient ticked" : "ingredient"}>
+            <input type="checkbox" checked={ticks.has(index)} onChange={() => setTicks((current) => toggled(current, index))} />
+            {/* REC-27: shown with fraction and degree symbols; saved as typed. */}
+            <span>{withSymbols(text)}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
   );
 }
 

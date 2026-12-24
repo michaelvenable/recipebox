@@ -809,3 +809,39 @@ describe("REC-24 servings", () => {
     expect(summary).not.toHaveProperty("servings");
   });
 });
+
+describe("REC-28 ingredient groups", () => {
+  it("saves headings as typed, as ingredient entries, and sends them to visitors as they are", async () => {
+    const { app } = await recipeApp();
+    const ingredients = ["Dough:", "3 cups flour", "Icing:", "1 cup sugar"];
+    const created = await createRecipe(app, content("Cinnamon Rolls", { ingredients }));
+    expect(created.ingredients).toEqual(ingredients);
+    const viewed = PublicRecipe.parse((await get(app, `/recipes/${created.id}`, AS_VISITOR)).json());
+    expect(viewed.ingredients).toEqual(ingredients);
+  });
+
+  it('rejects ["Dough:", "3 cups flour", "Icing:"] naming "Icing", and saves nothing', async () => {
+    const { app, repository } = await recipeApp();
+    const res = await change(app, "POST", "/recipes", content("Cinnamon Rolls", { ingredients: ["Dough:", "3 cups flour", "Icing:"] }));
+    const body = expectErrors(res, 400, ["ingredients.emptyGroup"]);
+    expect(body.errors[0]?.field).toBe("ingredients[2]");
+    expect(body.errors[0]?.message).toContain('"Icing"');
+    expect(await storedSnapshots(repository)).toEqual({});
+  });
+
+  it('rejects ["Dough:"]: at least 1 ingredient required', async () => {
+    const { app } = await recipeApp();
+    expectErrors(await change(app, "POST", "/recipes", content("Rolls", { ingredients: ["Dough:"] })), 400, [
+      "ingredients.required",
+    ]);
+  });
+
+  it("applies to edits too, leaving the recipe as it was (REC-5)", async () => {
+    const { app, repository } = await recipeApp();
+    const created = await createRecipe(app, content("Rolls"));
+    const before = await storedSnapshots(repository);
+    const res = await change(app, "PUT", `/recipes/${created.id}/content`, content("Rolls", { ingredients: ["2 eggs", "Icing:"] }));
+    expectErrors(res, 400, ["ingredients.emptyGroup"]);
+    expect(await storedSnapshots(repository)).toEqual(before);
+  });
+});
